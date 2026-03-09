@@ -2,11 +2,11 @@
 
 @theme inline {
   --color-background: #0D0D17;
-  --color-foreground: #FFFFFF;
+  --color-foreground: rgba(255,255,255,0.9);
   --color-armis-black: #0D0D17;
   --color-armis-surface: #13131F;
   --color-armis-surface-2: #1C1C2E;
-  --color-armis-border: #2A2A40;
+  --color-armis-border: rgba(255,255,255,0.06);
   --color-armis-purple: #4E1683;
   --color-armis-cyan: #2ABAFF;
   --color-armis-bright-purple: #7B13E8;
@@ -19,39 +19,40 @@
   --font-sans: 'Archivo', Arial, sans-serif;
 }
 
-/* ── Theme tokens ── */
+/* ── Design tokens ── */
 :root {
-  --bg-page:        #0D0D17;
-  --bg-surface:     #13131F;
-  --bg-surface-2:   #1C1C2E;
-  --bg-sidebar:     linear-gradient(180deg, #130826 0%, #0D0D17 100%);
-  --bg-sidebar-btn: #0F0F1C;
-  --border-color:   #1E1E32;
-  --border-color-2: #2A2A40;
-  --text-primary:   #FFFFFF;
-  --text-secondary: #5A5A7A;
-  --text-muted:     #2A2A44;
-  --text-tag:       #2A2A3A;
-  --nav-active-bg:  rgba(78, 22, 131, 0.35);
-  --scrollbar-track:#0D0D17;
-  --scrollbar-thumb:#2A2A40;
+  --bg-page:          #0D0D17;
+  --bg-card:          #13131F;
+  --bg-sidebar:       linear-gradient(180deg, #0E0820 0%, #0D0D17 100%);
+  --bg-sidebar-btn:   transparent;
+  --border-card:      rgba(255,255,255,0.06);
+  --border-sidebar:   rgba(255,255,255,0.06);
+  --border-divider:   rgba(255,255,255,0.04);
+  --text-1:           rgba(255,255,255,0.90);
+  --text-2:           rgba(255,255,255,0.45);
+  --text-3:           rgba(255,255,255,0.25);
+  --scrollbar-track:  #0D0D17;
+  --scrollbar-thumb:  rgba(255,255,255,0.1);
+
+  --radius-card:      12px;
+  --radius-btn:       8px;
+  --radius-badge:     6px;
 }
 
+/* ── Light theme overrides ── */
 [data-theme="light"] {
-  --bg-page:        #F4F4FA;
-  --bg-surface:     #FFFFFF;
-  --bg-surface-2:   #EAEAF4;
-  --bg-sidebar:     linear-gradient(180deg, #EDE8F8 0%, #F4F4FA 100%);
-  --bg-sidebar-btn: #FFFFFF;
-  --border-color:   #D4D4E8;
-  --border-color-2: #C8C8E0;
-  --text-primary:   #0D0D17;
-  --text-secondary: #6060A0;
-  --text-muted:     #9090B8;
-  --text-tag:       #8080A8;
-  --nav-active-bg:  rgba(78, 22, 131, 0.10);
-  --scrollbar-track:#EAEAF4;
-  --scrollbar-thumb:#C8C8E0;
+  --bg-page:          #F5F5FA;
+  --bg-card:          #FFFFFF;
+  --bg-sidebar:       linear-gradient(180deg, #EDE8F8 0%, #F4F4FA 100%);
+  --bg-sidebar-btn:   transparent;
+  --border-card:      rgba(0,0,0,0.07);
+  --border-sidebar:   rgba(0,0,0,0.07);
+  --border-divider:   rgba(0,0,0,0.05);
+  --text-1:           #0D0D17;
+  --text-2:           rgba(0,0,0,0.45);
+  --text-3:           rgba(0,0,0,0.25);
+  --scrollbar-track:  #EAEAF4;
+  --scrollbar-thumb:  rgba(0,0,0,0.12);
 }
 
 * {
@@ -60,24 +61,69 @@
 
 body {
   background: var(--bg-page);
-  color: var(--text-primary);
-  font-family: 'Archivo', Arial, Helvetica, sans-serif;
+  color: var(--text-1);
+  font-family: var(--font-archivo), 'Archivo', Arial, Helvetica, sans-serif;
   margin: 0;
   padding: 0;
-  transition: background 0.3s ease, color 0.3s ease;
+  transition: background 0.25s ease, color 0.25s ease;
+  font-feature-settings: "tnum" 1; /* tabular numbers */
+  -webkit-font-smoothing: antialiased;
 }
 
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+/* ── Page-in animation ── */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
+.page-in {
+  animation: page-in 0.2s ease both;
 }
-::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 3px;
+
+/* ── Card hover ── */
+.hov-card {
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #4E1683;
+.hov-card:hover {
+  border-color: rgba(42,186,255,0.18) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
 }
+
+/* ── Row hover ── */
+.hov-row {
+  transition: background 0.12s ease;
+  cursor: pointer;
+}
+.hov-row:hover {
+  background: rgba(255,255,255,0.025) !important;
+}
+[data-theme="light"] .hov-row:hover {
+  background: rgba(0,0,0,0.025) !important;
+}
+
+/* ── Sidebar nav button ── */
+.sb-btn {
+  transition: background 0.15s ease;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+.sb-btn:hover {
+  background: rgba(255,255,255,0.04) !important;
+}
+[data-theme="light"] .sb-btn:hover {
+  background: rgba(0,0,0,0.04) !important;
+}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(42,186,255,0.35); }
+
+/* ── Button base ── */
+button { font-family: inherit; }
+button:focus { outline: none; }
+button:focus-visible { outline: 2px solid rgba(42,186,255,0.5); outline-offset: 2px; }

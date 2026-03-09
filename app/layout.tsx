@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/app/context/ThemeContext";
+
+const archivo = Archivo({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-archivo",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Armis Spyglass — GTM Intelligence",
@@ -13,11 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className="antialiased"
-        style={{ fontFamily: "'Inter', 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}
-      >
+    <html lang="en" className={archivo.variable}>
+      <body className={`${archivo.className} antialiased`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

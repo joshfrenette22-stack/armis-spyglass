@@ -1,98 +1,72 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Module } from '@/app/types';
 import { useTheme } from '@/app/context/ThemeContext';
 
-const modules: {
-  id: Module;
-  label: string;
-  tag: string;
-  icon: (active: boolean) => React.ReactNode;
-}[] = [
+const modules: { id: Module; label: string; tag: string; icon: (active: boolean, muted: string) => React.ReactNode }[] = [
   {
-    id: 'dashboard',
-    label: 'Dashboard',
-    tag: 'HOME',
-    icon: (active) => (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7" />
-        <rect x="14" y="3" width="7" height="7" />
-        <rect x="14" y="14" width="7" height="7" />
-        <rect x="3" y="14" width="7" height="7" />
+    id: 'dashboard', label: 'Dashboard', tag: 'HOME',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" />
       </svg>
     ),
   },
   {
-    id: 'goals',
-    label: 'Goals & Attainment',
-    tag: 'MOD 1',
-    icon: (active) => (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round">
-        <circle cx="12" cy="12" r="10" />
-        <circle cx="12" cy="12" r="6" />
-        <circle cx="12" cy="12" r="2" fill={active ? '#2ABAFF' : '#5A5A7A'} stroke="none" />
+    id: 'goals', label: 'Goals & Attainment', tag: 'MOD 1',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round">
+        <circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" />
+        <circle cx="12" cy="12" r="2" fill={a ? '#2ABAFF' : m} stroke="none" />
       </svg>
     ),
   },
   {
-    id: 'bowtie',
-    label: 'Bowtie Funnel',
-    tag: 'MOD 2',
-    icon: (active) => (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2 3l10 9L2 21" />
-        <path d="M22 3l-10 9 10 9" />
+    id: 'bowtie', label: 'Bowtie Funnel', tag: 'MOD 2',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2 3l10 9L2 21" /><path d="M22 3l-10 9 10 9" />
       </svg>
     ),
   },
   {
-    id: 'crosssell',
-    label: 'Cross Sell / Expansion',
-    tag: 'MOD 3',
-    icon: (active) => (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    id: 'crosssell', label: 'Cross-Sell / Expansion', tag: 'MOD 3',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" />
       </svg>
     ),
   },
   {
-    id: 'attribution',
-    label: 'Attribution',
-    tag: 'MOD 4',
-    icon: (active) => (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2L2 7l10 5 10-5-10-5z" />
-        <path d="M2 17l10 5 10-5" />
-        <path d="M2 12l10 5 10-5" />
+    id: 'attribution', label: 'Attribution', tag: 'MOD 4',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" />
       </svg>
     ),
   },
   {
-    id: 'recommended',
-    label: 'Recommended Actions',
-    tag: 'MOD 5',
-    icon: (active) => (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    id: 'recommended', label: 'Recommended Actions', tag: 'MOD 5',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" />
       </svg>
     ),
   },
   {
-    id: 'media',
-    label: 'Paid Media & Campaigns',
-    tag: 'MOD 6',
-    icon: (active) => (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    id: 'media', label: 'Paid Media & Campaigns', tag: 'MOD 6',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
       </svg>
     ),
   },
   {
-    id: 'data',
-    label: 'Data Flow',
-    tag: 'MOD 7',
-    icon: (active) => (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round">
+    id: 'data', label: 'Data Flow', tag: 'MOD 7',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round">
         <path d="M5 12h14M12 5l7 7-7 7" />
       </svg>
     ),
@@ -106,158 +80,319 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ activeModule, onModuleChange, onOpenChat }: SidebarProps) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [tooltip, setTooltip] = useState<{ label: string; y: number } | null>(null);
   const { theme, setTheme } = useTheme();
   const isLight = theme === 'light';
 
-  const sidebarBg = isLight
-    ? 'linear-gradient(180deg, #EDE8F8 0%, #F4F4FA 100%)'
-    : 'linear-gradient(180deg, #130826 0%, #0D0D17 100%)';
-  const borderColor = isLight ? '#D4D4E8' : '#1E1E32';
-  const textPrimary = isLight ? '#0D0D17' : '#FFFFFF';
-  const textSecondary = isLight ? '#6060A0' : '#5A5A7A';
-  const textMuted = isLight ? '#9090B8' : '#2A2A44';
-  const navActiveBg = isLight ? 'rgba(78, 22, 131, 0.10)' : 'rgba(78, 22, 131, 0.35)';
-  const chatBtnBg = isLight ? '#FFFFFF' : '#0F0F1C';
-  const chatBtnBorder = isLight ? '#D4D4E8' : '#2A2A40';
+  useEffect(() => {
+    const saved = localStorage.getItem('sidebar-collapsed');
+    if (saved === 'true') setCollapsed(true);
+  }, []);
+
+  const toggle = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    localStorage.setItem('sidebar-collapsed', String(next));
+    if (!next) setTooltip(null);
+  };
+
+  const w = collapsed ? 64 : 240;
+
+  // ── Tokens ──────────────────────────────────────────────────
+  const bg         = isLight ? 'linear-gradient(180deg, #EDE8F8 0%, #F4F4FA 100%)' : 'linear-gradient(180deg, #0E0820 0%, #0D0D17 100%)';
+  const border     = isLight ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.06)';
+  const divider    = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+  const text1      = isLight ? '#0D0D17' : 'rgba(255,255,255,0.9)';
+  const text2      = isLight ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.45)';
+  const text3      = isLight ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.25)';
+  const iconMuted  = isLight ? '#9090B0' : '#4A4A6A';
+  const groupLabel = isLight ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.3)';
+  const tooltipBg  = isLight ? '#FFFFFF' : '#1C1C2E';
+  const tooltipBorder = isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)';
 
   return (
-    <aside
-      className="flex flex-col h-screen flex-shrink-0"
-      style={{
-        width: 248,
-        background: sidebarBg,
-        borderRight: `1px solid ${borderColor}`,
-        transition: 'background 0.3s ease, border-color 0.3s ease',
-      }}
-    >
-      {/* Brand */}
-      <div className="px-5 pt-6 pb-5" style={{ borderBottom: `1px solid ${borderColor}` }}>
-        <div className="flex items-center gap-3 mb-3">
+    <>
+      <aside
+        style={{
+          width: w,
+          minWidth: w,
+          height: '100vh',
+          background: bg,
+          borderRight: `1px solid ${border}`,
+          display: 'flex',
+          flexDirection: 'column',
+          transition: 'width 0.2s ease, min-width 0.2s ease',
+          overflow: 'visible',
+          position: 'relative',
+          flexShrink: 0,
+          zIndex: 10,
+        }}
+      >
+        {/* ── Brand ── */}
+        <div
+          style={{
+            padding: collapsed ? '20px 0' : '20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: collapsed ? 'center' : 'flex-start',
+            gap: 12,
+            borderBottom: `1px solid ${divider}`,
+            flexShrink: 0,
+          }}
+        >
           <div
-            className="flex items-center justify-center rounded-lg flex-shrink-0"
             style={{
-              width: 38,
-              height: 38,
-              background: 'linear-gradient(135deg, #531C98 0%, #2ABAFF 100%)',
+              width: 32,
+              height: 32,
+              borderRadius: 9,
+              background: 'linear-gradient(135deg, #4E1683 0%, #2ABAFF 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <circle cx="11" cy="11" r="7" stroke="white" strokeWidth="2" />
-              <path d="m21 21-4-4" stroke="white" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="11" cy="11" r="3.5" fill="rgba(255,255,255,0.25)" stroke="none" />
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="7" stroke="white" strokeWidth="2.2" />
+              <path d="m21 21-4-4" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="11" cy="11" r="3" fill="rgba(255,255,255,0.3)" stroke="none" />
             </svg>
           </div>
-          <div>
-            <div
-              className="text-sm font-bold tracking-widest"
-              style={{ color: textPrimary, letterSpacing: '0.12em' }}
-            >
-              SPYGLASS
+          {!collapsed && (
+            <div style={{ overflow: 'hidden' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: text1, letterSpacing: '0.1em', lineHeight: 1 }}>
+                SPYGLASS
+              </div>
+              <div style={{ fontSize: 11, color: text3, marginTop: 2, letterSpacing: '0.04em' }}>
+                Armis GTM Intelligence
+              </div>
             </div>
-            <div className="text-xs" style={{ color: textSecondary }}>
-              GTM Intelligence
-            </div>
-          </div>
-        </div>
-        <div
-          className="text-xs font-bold tracking-widest"
-          style={{ color: '#7B13E8', letterSpacing: '0.14em' }}
-        >
-          ARMIS
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex flex-col gap-0.5 px-3 py-4 flex-1 overflow-y-auto">
-        <p
-          className="text-xs font-semibold px-2 mb-2"
-          style={{ color: textMuted, letterSpacing: '0.12em' }}
-        >
-          MODULES
-        </p>
-        {modules.map((m) => {
-          const isActive = activeModule === m.id;
-          return (
-            <button
-              key={m.id}
-              onClick={() => onModuleChange(m.id)}
-              className="flex items-center gap-3 px-3 rounded-lg text-left w-full transition-all"
-              style={{
-                background: isActive ? navActiveBg : 'transparent',
-                borderLeft: isActive ? '2px solid #2ABAFF' : '2px solid transparent',
-                paddingTop: 9,
-                paddingBottom: 9,
-              }}
-            >
-              <span className="flex-shrink-0">{m.icon(isActive)}</span>
-              <span
-                className="text-sm leading-tight flex-1"
-                style={{ color: isActive ? textPrimary : textSecondary, fontWeight: isActive ? 600 : 400 }}
-              >
-                {m.label}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* AI Assistant + Theme toggle */}
-      <div className="px-3 pb-5" style={{ borderTop: `1px solid ${borderColor}`, paddingTop: 16 }}>
-        <p
-          className="text-xs font-semibold px-2 mb-2"
-          style={{ color: textMuted, letterSpacing: '0.12em' }}
-        >
-          AI ASSISTANT
-        </p>
-        <button
-          onClick={onOpenChat}
-          className="w-full rounded-lg px-3 py-2.5 flex items-center gap-2 transition-all hover:opacity-80"
-          style={{
-            background: chatBtnBg,
-            border: `1px solid ${chatBtnBorder}`,
-            cursor: 'pointer',
-          }}
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" fill="#4E1683" />
-          </svg>
-          <span className="text-xs" style={{ color: textSecondary }}>
-            Ask Gemini...
-          </span>
-        </button>
-
-        {/* Theme toggle */}
-        <button
-          onClick={() => setTheme(isLight ? 'dark' : 'light')}
-          className="w-full rounded-lg px-3 py-2 mt-2 flex items-center gap-2 transition-all hover:opacity-80"
-          style={{
-            background: 'transparent',
-            border: `1px solid ${chatBtnBorder}`,
-            cursor: 'pointer',
-          }}
-        >
-          {isLight ? (
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={textSecondary} strokeWidth="2" strokeLinecap="round">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-            </svg>
-          ) : (
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={textSecondary} strokeWidth="2" strokeLinecap="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
           )}
-          <span className="text-xs" style={{ color: textSecondary }}>
-            {isLight ? 'Light mode' : 'Dark mode'}
-          </span>
-        </button>
-
-        <div className="flex items-center gap-1.5 px-1 mt-2">
-          <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#70DA25' }} />
-          <span className="text-xs" style={{ color: textMuted }}>
-            Online · GTM Intelligence
-          </span>
         </div>
-      </div>
-    </aside>
+
+        {/* ── Navigation ── */}
+        <nav
+          style={{
+            flex: 1,
+            overflowY: 'auto',
+            overflowX: 'visible',
+            padding: collapsed ? '12px 0' : '12px 8px',
+          }}
+        >
+          {!collapsed && (
+            <p style={{
+              fontSize: 10,
+              fontWeight: 600,
+              color: groupLabel,
+              letterSpacing: '0.10em',
+              padding: '0 8px',
+              marginBottom: 6,
+              marginTop: 0,
+            }}>
+              MODULES
+            </p>
+          )}
+
+          {modules.map((m) => {
+            const isActive = activeModule === m.id;
+            return (
+              <button
+                key={m.id}
+                className="sb-btn"
+                onClick={() => onModuleChange(m.id)}
+                onMouseEnter={collapsed ? (e) => {
+                  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                  setTooltip({ label: m.label, y: rect.top + rect.height / 2 });
+                } : undefined}
+                onMouseLeave={collapsed ? () => setTooltip(null) : undefined}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: collapsed ? 'center' : 'flex-start',
+                  gap: 10,
+                  padding: collapsed ? '10px 0' : '9px 10px',
+                  borderRadius: collapsed ? 0 : 8,
+                  borderLeft: isActive ? '3px solid #2ABAFF' : '3px solid transparent',
+                  background: isActive ? 'rgba(42,186,255,0.08)' : 'transparent',
+                  marginBottom: 1,
+                }}
+              >
+                <span style={{ flexShrink: 0, display: 'flex' }}>
+                  {m.icon(isActive, iconMuted)}
+                </span>
+                {!collapsed && (
+                  <span style={{
+                    fontSize: 13,
+                    fontWeight: isActive ? 500 : 400,
+                    color: isActive ? text1 : text2,
+                    lineHeight: 1.3,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}>
+                    {m.label}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* ── Bottom section ── */}
+        <div style={{ borderTop: `1px solid ${divider}`, flexShrink: 0 }}>
+          {/* AI button — full mode only */}
+          {!collapsed && (
+            <div style={{ padding: '12px 16px 8px' }}>
+              <p style={{
+                fontSize: 10,
+                fontWeight: 600,
+                color: groupLabel,
+                letterSpacing: '0.10em',
+                marginBottom: 8,
+                marginTop: 0,
+              }}>
+                AI ASSISTANT
+              </p>
+              <button
+                onClick={onOpenChat}
+                className="sb-btn"
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  border: `1px solid ${border}`,
+                  background: isLight ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.03)',
+                  cursor: 'pointer',
+                }}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" fill="#4E1683" />
+                </svg>
+                <span style={{ fontSize: 12, color: text3 }}>Ask Gemini...</span>
+              </button>
+            </div>
+          )}
+
+          {/* Bottom row: initials + theme + collapse */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: collapsed ? 'center' : 'space-between',
+            padding: collapsed ? '12px 0' : '10px 16px',
+            flexDirection: collapsed ? 'column' : 'row',
+            gap: collapsed ? 10 : 0,
+          }}>
+            {/* User initials */}
+            {!collapsed && (
+              <div style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #4E1683, #2ABAFF)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 10,
+                fontWeight: 700,
+                color: '#fff',
+                flexShrink: 0,
+              }}>
+                JF
+              </div>
+            )}
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              {/* Theme toggle */}
+              <button
+                onClick={() => setTheme(isLight ? 'dark' : 'light')}
+                className="sb-btn"
+                title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 7,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                {isLight ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={text2} strokeWidth="2" strokeLinecap="round">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                  </svg>
+                ) : (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={text2} strokeWidth="2" strokeLinecap="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                )}
+              </button>
+
+              {/* Collapse toggle */}
+              <button
+                onClick={toggle}
+                className="sb-btn"
+                title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 7,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke={text2}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  style={{ transform: collapsed ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}
+                >
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Fixed tooltip for collapsed mode */}
+      {collapsed && tooltip && (
+        <div
+          style={{
+            position: 'fixed',
+            left: 64 + 14,
+            top: tooltip.y,
+            transform: 'translateY(-50%)',
+            zIndex: 200,
+            background: tooltipBg,
+            border: `1px solid ${tooltipBorder}`,
+            color: text1,
+            padding: '6px 12px',
+            borderRadius: 8,
+            fontSize: 12,
+            fontWeight: 500,
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+          }}
+        >
+          {tooltip.label}
+        </div>
+      )}
+    </>
   );
 }
