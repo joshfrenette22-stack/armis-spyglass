@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTokens } from '@/app/context/useTokens';
 
 interface StageAccount {
   name: string;
@@ -124,24 +125,25 @@ function fmtArr(n: number) {
 }
 
 export default function BowtieFunnel() {
+  const tk = useTokens();
   const [selectedStage, setSelectedStage] = useState<string | null>(null);
 
   const accounts = selectedStage ? stageAccounts[selectedStage] || [] : [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="page-in flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>
+        <h1 className="text-2xl font-bold" style={{ color: tk.t1 }}>
           Bowtie Funnel
         </h1>
-        <p className="text-sm mt-1" style={{ color: '#3A3A5A' }}>
+        <p className="text-sm mt-1" style={{ color: tk.t2 }}>
           Winning by Design · Click any stage to explore accounts · Fortune 500 &amp; F2000 targets
         </p>
       </div>
 
       <div
         className="rounded-xl p-8 flex flex-col gap-8"
-        style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+        style={{ background: tk.card, border: `1px solid ${tk.border}` }}
       >
         {/* Summary KPIs */}
         <div className="grid grid-cols-3 gap-4">
@@ -150,16 +152,16 @@ export default function BowtieFunnel() {
             { label: 'Pre-Sale Pipeline', value: '8,165 accounts' },
             { label: 'Post-Sale Install Base', value: '646 accounts' },
           ].map((kpi) => (
-            <div key={kpi.label} className="rounded-xl p-4 text-center" style={{ background: '#0F0F1C', border: '1px solid #1E1E32' }}>
-              <div className="text-xl font-bold" style={{ color: '#FFFFFF' }}>{kpi.value}</div>
-              <div className="text-xs mt-1" style={{ color: '#5A5A7A' }}>{kpi.label}</div>
+            <div key={kpi.label} className="rounded-xl p-4 text-center" style={{ background: tk.cardDark, border: `1px solid ${tk.borderMed}` }}>
+              <div className="text-xl font-bold" style={{ color: tk.t1 }}>{kpi.value}</div>
+              <div className="text-xs mt-1" style={{ color: tk.t3 }}>{kpi.label}</div>
             </div>
           ))}
         </div>
 
         {/* Bowtie diagram */}
         <div>
-          <p className="text-xs font-semibold mb-4 text-center" style={{ color: '#2A2A44', letterSpacing: '0.1em' }}>
+          <p className="text-xs font-semibold mb-4 text-center" style={{ color: tk.t4, letterSpacing: '0.1em' }}>
             CLICK ANY STAGE TO EXPLORE ACCOUNTS
           </p>
           <div className="flex items-center justify-center gap-0 overflow-x-auto py-4">
@@ -189,7 +191,7 @@ export default function BowtieFunnel() {
                   <span className="text-xs font-semibold text-center px-2 leading-tight" style={{ color: stage.textColor }}>
                     {stage.label}
                   </span>
-                  <span className="text-xs mt-0.5 font-bold" style={{ color: isSelected ? '#FFFFFF' : `rgba(170,86,253,0.6)` }}>
+                  <span className="text-xs mt-0.5 font-bold" style={{ color: isSelected ? tk.t1 : `rgba(170,86,253,0.6)` }}>
                     {stage.accounts.toLocaleString()}
                   </span>
                 </button>
@@ -243,7 +245,7 @@ export default function BowtieFunnel() {
                   <span className="text-xs font-semibold text-center px-2 leading-tight" style={{ color: stage.textColor }}>
                     {stage.label}
                   </span>
-                  <span className="text-xs mt-0.5 font-bold" style={{ color: isSelected ? '#FFFFFF' : `rgba(42,186,255,0.5)` }}>
+                  <span className="text-xs mt-0.5 font-bold" style={{ color: isSelected ? tk.t1 : `rgba(42,186,255,0.5)` }}>
                     {stage.accounts}
                   </span>
                 </button>
@@ -256,14 +258,14 @@ export default function BowtieFunnel() {
         {selectedStage && (
           <div
             className="rounded-xl overflow-hidden"
-            style={{ border: '1px solid #2A2A40', animation: 'fadeIn 0.2s ease' }}
+            style={{ border: `1px solid ${tk.border}`, animation: 'fadeIn 0.2s ease' }}
           >
             <div
               className="flex items-center justify-between px-5 py-3"
-              style={{ background: '#0F0F1C', borderBottom: '1px solid #2A2A40' }}
+              style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.border}` }}
             >
               <div className="flex items-center gap-3">
-                <span className="text-sm font-bold" style={{ color: '#FFFFFF' }}>
+                <span className="text-sm font-bold" style={{ color: tk.t1 }}>
                   {selectedStage} — Account List
                 </span>
                 <span
@@ -281,16 +283,16 @@ export default function BowtieFunnel() {
               <button
                 onClick={() => setSelectedStage(null)}
                 className="text-xs px-2 py-1 rounded"
-                style={{ color: '#5A5A7A', background: '#1A1A2E' }}
+                style={{ color: tk.t3, background: tk.hoverBg }}
               >
-                Close <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#5A5A7A" strokeWidth="2.5" strokeLinecap="round" style={{ display: 'inline', verticalAlign: 'middle' }}><path d="M18 6L6 18M6 6l12 12" /></svg>
+                Close <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ display: 'inline', verticalAlign: 'middle' }}><path d="M18 6L6 18M6 6l12 12" /></svg>
               </button>
             </div>
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ background: '#0F0F1C', borderBottom: '1px solid #1E1E32' }}>
+                <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.divider}` }}>
                   {['Account', 'Industry', 'Est. ARR Potential', 'Intent Score', 'Status', 'Stage Entry', 'Owner'].map((h) => (
-                    <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold" style={{ color: '#3A3A5A', letterSpacing: '0.06em' }}>
+                    <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold" style={{ color: tk.t4, letterSpacing: '0.06em' }}>
                       {h}
                     </th>
                   ))}
@@ -300,10 +302,10 @@ export default function BowtieFunnel() {
                 {accounts.map((acct, i) => (
                   <tr
                     key={acct.name}
-                    style={{ background: i % 2 === 0 ? '#13131F' : '#0F0F1C', borderBottom: '1px solid #1E1E32' }}
+                    style={{ background: i % 2 === 0 ? tk.card : tk.cardDark, borderBottom: `1px solid ${tk.divider}` }}
                   >
-                    <td className="px-4 py-2.5 font-semibold" style={{ color: '#FFFFFF' }}>{acct.name}</td>
-                    <td className="px-4 py-2.5 text-xs" style={{ color: '#5A5A7A' }}>{acct.industry}</td>
+                    <td className="px-4 py-2.5 font-semibold" style={{ color: tk.t1 }}>{acct.name}</td>
+                    <td className="px-4 py-2.5 text-xs" style={{ color: tk.t3 }}>{acct.industry}</td>
                     <td className="px-4 py-2.5 font-bold text-xs" style={{ color: '#70DA25' }}>{fmtArr(acct.arrPotential)}</td>
                     <td className="px-4 py-2.5">
                       <span
@@ -327,8 +329,8 @@ export default function BowtieFunnel() {
                         {acct.status}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-xs" style={{ color: '#5A5A7A' }}>{acct.entryDate}</td>
-                    <td className="px-4 py-2.5 text-xs" style={{ color: '#5A5A7A' }}>{acct.owner}</td>
+                    <td className="px-4 py-2.5 text-xs" style={{ color: tk.t3 }}>{acct.entryDate}</td>
+                    <td className="px-4 py-2.5 text-xs" style={{ color: tk.t3 }}>{acct.owner}</td>
                   </tr>
                 ))}
               </tbody>
@@ -347,10 +349,10 @@ export default function BowtieFunnel() {
             <div
               key={item.label}
               className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs"
-              style={{ background: '#0F0F1C', border: '1px solid #1E1E32' }}
+              style={{ background: tk.cardDark, border: `1px solid ${tk.borderMed}` }}
             >
-              <span style={{ color: '#3A3A5A' }}>{item.label}:</span>
-              <span style={{ color: '#8888AA', fontWeight: 600 }}>{item.value}</span>
+              <span style={{ color: tk.t4 }}>{item.label}:</span>
+              <span style={{ color: tk.t2, fontWeight: 600 }}>{item.value}</span>
             </div>
           ))}
         </div>

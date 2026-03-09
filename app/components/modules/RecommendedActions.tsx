@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTokens } from '@/app/context/useTokens';
 
 function KpiIcon({ type, color }: { type: string; color: string }) {
   if (type === 'risk') return (
@@ -169,6 +170,7 @@ const kpiMetrics = [
 ];
 
 export default function RecommendedActions() {
+  const tk = useTokens();
   const [expandedAlert, setExpandedAlert] = useState<number | null>(1);
   const [dismissedInsights, setDismissedInsights] = useState<number[]>([]);
 
@@ -178,7 +180,7 @@ export default function RecommendedActions() {
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>
+            <h1 className="text-2xl font-bold" style={{ color: tk.t1 }}>
               AI Recommended Actions
             </h1>
             <span
@@ -188,13 +190,13 @@ export default function RecommendedActions() {
               AI POWERED
             </span>
           </div>
-          <p className="text-sm" style={{ color: '#3A3A5A' }}>
+          <p className="text-sm" style={{ color: tk.t4 }}>
             Fully contextualized intelligence across pipeline, campaigns, install base, and competitive signals
           </p>
         </div>
         <div
           className="px-3 py-2 rounded-lg text-xs"
-          style={{ background: '#13131F', border: '1px solid #2A2A40', color: '#5A5A7A' }}
+          style={{ background: tk.card, border: `1px solid ${tk.border}`, color: tk.t3 }}
         >
           Last updated: 9:14 AM today
         </div>
@@ -206,7 +208,7 @@ export default function RecommendedActions() {
           <div
             key={m.label}
             className="rounded-xl p-4"
-            style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+            style={{ background: tk.card, border: `1px solid ${tk.border}` }}
           >
             <div className="flex items-start justify-between mb-2">
               <KpiIcon type={m.iconType} color={m.trendColor} />
@@ -214,11 +216,11 @@ export default function RecommendedActions() {
                 {m.trend}
               </span>
             </div>
-            <div className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>
+            <div className="text-2xl font-bold" style={{ color: tk.t1 }}>
               {m.value}
             </div>
-            <div className="text-xs mt-1" style={{ color: '#FFFFFF' }}>{m.label}</div>
-            <div className="text-xs" style={{ color: '#3A3A5A' }}>{m.sub}</div>
+            <div className="text-xs mt-1" style={{ color: tk.t1 }}>{m.label}</div>
+            <div className="text-xs" style={{ color: tk.t4 }}>{m.sub}</div>
           </div>
         ))}
       </div>
@@ -254,7 +256,7 @@ export default function RecommendedActions() {
                 >
                   {alert.severity}
                 </span>
-                <span className="flex-1 text-sm font-semibold" style={{ color: '#FFFFFF' }}>
+                <span className="flex-1 text-sm font-semibold" style={{ color: tk.t1 }}>
                   {alert.title}
                 </span>
                 <span className="text-xs flex-shrink-0" style={{ color: alert.color }}>
@@ -265,7 +267,7 @@ export default function RecommendedActions() {
                   height="14"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#5A5A7A"
+                  stroke={tk.t3}
                   strokeWidth="2"
                   style={{ transform: expandedAlert === alert.id ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
                 >
@@ -274,16 +276,16 @@ export default function RecommendedActions() {
               </button>
               {expandedAlert === alert.id && (
                 <div className="px-4 pb-4 flex flex-col gap-4">
-                  <p className="text-sm" style={{ color: '#8888AA', lineHeight: 1.6 }}>
+                  <p className="text-sm" style={{ color: tk.t2, lineHeight: 1.6 }}>
                     {alert.body}
                   </p>
                   <div>
-                    <p className="text-xs font-bold mb-2" style={{ color: '#FFFFFF' }}>
+                    <p className="text-xs font-bold mb-2" style={{ color: tk.t1 }}>
                       Recommended Actions:
                     </p>
                     <div className="flex flex-col gap-1.5">
                       {alert.actions.map((action, i) => (
-                        <div key={i} className="flex items-start gap-2 text-xs" style={{ color: '#8888AA' }}>
+                        <div key={i} className="flex items-start gap-2 text-xs" style={{ color: tk.t2 }}>
                           <span className="font-bold flex-shrink-0" style={{ color: alert.color }}>
                             {i + 1}.
                           </span>
@@ -293,7 +295,7 @@ export default function RecommendedActions() {
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-xs" style={{ color: '#3A3A5A' }}>
+                    <span className="text-xs" style={{ color: tk.t4 }}>
                       Source: {alert.module}
                     </span>
                     <button
@@ -317,7 +319,7 @@ export default function RecommendedActions() {
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#AA56FD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /><path d="M9 8h6M9 12h4" /></svg>
             AI INSIGHTS
           </span>
-          <span className="text-xs" style={{ color: '#3A3A5A' }}>
+          <span className="text-xs" style={{ color: tk.t4 }}>
             Synthesized from SFDC · 6sense · Gong · Platform Telemetry
           </span>
         </div>
@@ -328,7 +330,7 @@ export default function RecommendedActions() {
               <div
                 key={insight.id}
                 className="rounded-xl p-5 flex flex-col gap-3"
-                style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+                style={{ background: tk.card, border: `1px solid ${tk.border}` }}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
@@ -338,7 +340,7 @@ export default function RecommendedActions() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs" style={{ color: '#3A3A5A' }}>
+                    <span className="text-xs" style={{ color: tk.t4 }}>
                       Impact:{' '}
                       <span style={{ color: insight.impact === 'High' ? '#70DA25' : '#ED8905' }}>
                         {insight.impact}
@@ -347,20 +349,20 @@ export default function RecommendedActions() {
                     <button
                       onClick={() => setDismissedInsights([...dismissedInsights, insight.id])}
                       className="flex items-center justify-center"
-                      style={{ color: '#2A2A40' }}
+                      style={{ color: tk.t4 }}
                     >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2A2A40" strokeWidth="2.5" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={tk.t4} strokeWidth="2.5" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
                     </button>
                   </div>
                 </div>
-                <p className="text-xs" style={{ color: '#8888AA', lineHeight: 1.6 }}>
+                <p className="text-xs" style={{ color: tk.t2, lineHeight: 1.6 }}>
                   {insight.insight}
                 </p>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs" style={{ color: '#3A3A5A' }}>Confidence:</span>
+                    <span className="text-xs" style={{ color: tk.t4 }}>Confidence:</span>
                     <div className="flex items-center gap-1.5">
-                      <div className="rounded-full overflow-hidden" style={{ background: '#0F0F1C', height: 4, width: 48 }}>
+                      <div className="rounded-full overflow-hidden" style={{ background: tk.progBg, height: 4, width: 48 }}>
                         <div style={{ width: `${insight.confidence}%`, height: '100%', background: insight.color, borderRadius: 9999 }} />
                       </div>
                       <span className="text-xs font-bold" style={{ color: insight.color }}>
@@ -368,7 +370,7 @@ export default function RecommendedActions() {
                       </span>
                     </div>
                   </div>
-                  <span className="text-xs" style={{ color: '#2A2A44' }}>
+                  <span className="text-xs" style={{ color: tk.t4 }}>
                     {insight.dataSource}
                   </span>
                 </div>
@@ -384,26 +386,26 @@ export default function RecommendedActions() {
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2ABAFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
             PRIORITIZED NEXT STEPS
           </span>
-          <span className="text-xs" style={{ color: '#3A3A5A' }}>
+          <span className="text-xs" style={{ color: tk.t4 }}>
             {nextSteps.length} actions · AI-ranked by revenue impact
           </span>
         </div>
         <div
           className="rounded-xl overflow-hidden"
-          style={{ border: '1px solid #2A2A40' }}
+          style={{ border: `1px solid ${tk.border}` }}
         >
           {nextSteps.map((step, i) => (
             <div
               key={step.priority}
               className="flex items-center gap-4 px-5 py-3.5"
               style={{
-                background: i % 2 === 0 ? '#13131F' : '#0F0F1C',
-                borderBottom: i < nextSteps.length - 1 ? '1px solid #1E1E32' : 'none',
+                background: i % 2 === 0 ? tk.card : tk.cardDark,
+                borderBottom: i < nextSteps.length - 1 ? `1px solid ${tk.divider}` : 'none',
               }}
             >
               <span
                 className="text-xs font-bold w-5 flex-shrink-0"
-                style={{ color: '#3A3A5A' }}
+                style={{ color: tk.t4 }}
               >
                 #{step.priority}
               </span>
@@ -419,16 +421,16 @@ export default function RecommendedActions() {
               >
                 {step.urgency}
               </span>
-              <span className="flex-1 text-sm" style={{ color: '#FFFFFF' }}>
+              <span className="flex-1 text-sm" style={{ color: tk.t1 }}>
                 {step.task}
               </span>
               <span
                 className="text-xs px-2 py-0.5 rounded flex-shrink-0"
-                style={{ background: '#0F0F1C', color: '#5A5A7A', border: '1px solid #1E1E32' }}
+                style={{ background: tk.cardDark, color: tk.t3, border: `1px solid ${tk.divider}` }}
               >
                 {step.category}
               </span>
-              <span className="text-xs flex-shrink-0" style={{ color: '#3A3A5A' }}>
+              <span className="text-xs flex-shrink-0" style={{ color: tk.t4 }}>
                 {step.owner}
               </span>
               <button

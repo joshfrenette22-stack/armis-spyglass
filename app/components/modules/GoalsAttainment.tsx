@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from 'recharts';
+import { useTokens, Tokens } from '@/app/context/useTokens';
 
 type Granularity = 'annual' | 'quarterly' | 'monthly' | 'weekly';
 type PacingStatus = 'ahead' | 'on-track' | 'behind';
@@ -103,9 +104,10 @@ interface KPICardProps {
   target: string;
   pct: number;
   pacing: PacingStatus;
+  tk: Tokens;
 }
 
-function KPICard({ label, actual, target, pct, pacing }: KPICardProps) {
+function KPICard({ label, actual, target, pct, pacing, tk }: KPICardProps) {
   const barColor =
     pct >= 100 ? '#70DA25' : pct >= 85 ? '#2ABAFF' : '#EF2146';
   const clampedPct = Math.min(pct, 100);
@@ -113,30 +115,30 @@ function KPICard({ label, actual, target, pct, pacing }: KPICardProps) {
   return (
     <div
       className="rounded-xl p-5 flex flex-col gap-4"
-      style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+      style={{ background: tk.card, border: `1px solid ${tk.border}` }}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#5A5A7A' }}>
+        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: tk.t3 }}>
           {label}
         </span>
         <PacingBadge status={pacing} />
       </div>
 
       <div>
-        <div className="text-3xl font-bold tracking-tight" style={{ color: '#FFFFFF' }}>
+        <div className="text-3xl font-bold tracking-tight" style={{ color: tk.t1 }}>
           {actual}
         </div>
-        <div className="text-sm mt-1" style={{ color: '#3A3A5A' }}>
+        <div className="text-sm mt-1" style={{ color: tk.t4 }}>
           vs {target} target
         </div>
       </div>
 
       <div>
         <div className="flex justify-between text-xs mb-1.5">
-          <span style={{ color: '#3A3A5A' }}>Attainment</span>
+          <span style={{ color: tk.t4 }}>Attainment</span>
           <span style={{ color: barColor, fontWeight: 700 }}>{pct.toFixed(1)}%</span>
         </div>
-        <div className="w-full rounded-full h-1" style={{ background: '#1E1E32' }}>
+        <div className="w-full rounded-full h-1" style={{ background: tk.progBg }}>
           <div
             className="h-1 rounded-full"
             style={{
@@ -153,7 +155,7 @@ function KPICard({ label, actual, target, pct, pacing }: KPICardProps) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function ChartTooltip({ active, payload, label }: any) {
+function ChartTooltip({ active, payload, label, tk }: any) {
   if (!active || !payload?.length) return null;
 
   const target = payload.find((p: { name: string }) => p.name === 'Target');
@@ -166,25 +168,25 @@ function ChartTooltip({ active, payload, label }: any) {
   return (
     <div
       style={{
-        background: '#1C1C2E',
-        border: '1px solid #2A2A40',
+        background: tk.tooltipBg,
+        border: `1px solid ${tk.tooltipBdr}`,
         borderRadius: 8,
         padding: '10px 14px',
         fontSize: 13,
         minWidth: 140,
       }}
     >
-      <p style={{ color: '#8888AA', marginBottom: 8, fontWeight: 600, fontSize: 12 }}>{label}</p>
+      <p style={{ color: tk.t2, marginBottom: 8, fontWeight: 600, fontSize: 12 }}>{label}</p>
       {target && (
-        <div style={{ color: '#5A5A7A', marginBottom: 4 }}>
+        <div style={{ color: tk.t3, marginBottom: 4 }}>
           Target:{' '}
-          <span style={{ color: '#FFFFFF', fontWeight: 600 }}>
+          <span style={{ color: tk.t1, fontWeight: 600 }}>
             {target.value !== null ? `$${target.value}M` : '—'}
           </span>
         </div>
       )}
       {actual && (
-        <div style={{ color: '#5A5A7A', marginBottom: 4 }}>
+        <div style={{ color: tk.t3, marginBottom: 4 }}>
           Actual:{' '}
           <span style={{ color: '#2ABAFF', fontWeight: 600 }}>
             {actual.value !== null ? `$${actual.value}M` : '—'}
@@ -194,10 +196,10 @@ function ChartTooltip({ active, payload, label }: any) {
       {attainment && (
         <div
           style={{
-            borderTop: '1px solid #2A2A40',
+            borderTop: `1px solid ${tk.tooltipBdr}`,
             marginTop: 8,
             paddingTop: 8,
-            color: '#5A5A7A',
+            color: tk.t3,
           }}
         >
           Attainment:{' '}
@@ -220,19 +222,20 @@ interface AttainmentChartProps {
   title: string;
   targetKey: 'pTarget' | 'rTarget';
   actualKey: 'pActual' | 'rActual';
+  tk: Tokens;
 }
 
-function AttainmentChart({ data, title, targetKey, actualKey }: AttainmentChartProps) {
+function AttainmentChart({ data, title, targetKey, actualKey, tk }: AttainmentChartProps) {
   return (
     <div
       className="rounded-xl p-5 flex flex-col gap-4"
-      style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+      style={{ background: tk.card, border: `1px solid ${tk.border}` }}
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold" style={{ color: '#FFFFFF' }}>
+        <h3 className="text-sm font-semibold" style={{ color: tk.t1 }}>
           {title}
         </h3>
-        <div className="flex items-center gap-4 text-xs" style={{ color: '#3A3A5A' }}>
+        <div className="flex items-center gap-4 text-xs" style={{ color: tk.t4 }}>
           <span className="flex items-center gap-1.5">
             <span
               className="inline-block w-3 h-3 rounded-sm"
@@ -249,23 +252,23 @@ function AttainmentChart({ data, title, targetKey, actualKey }: AttainmentChartP
 
       <ResponsiveContainer width="100%" height={220}>
         <ComposedChart data={data} margin={{ top: 4, right: 4, left: -16, bottom: 0 }} barGap={4}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1A1A2C" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={tk.dividerMed} vertical={false} />
           <XAxis
             dataKey="period"
-            tick={{ fill: '#5A5A7A', fontSize: 12, fontFamily: 'Archivo, Arial' }}
-            axisLine={{ stroke: '#1A1A2C' }}
+            tick={{ fill: tk.t3, fontSize: 12, fontFamily: 'Archivo, Arial' }}
+            axisLine={{ stroke: tk.dividerMed }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: '#5A5A7A', fontSize: 11, fontFamily: 'Archivo, Arial' }}
+            tick={{ fill: tk.t3, fontSize: 11, fontFamily: 'Archivo, Arial' }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `$${v}M`}
           />
-          <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
+          <Tooltip content={(props) => <ChartTooltip {...props} tk={tk} />} cursor={{ fill: tk.hoverBg }} />
           <ReferenceLine
             y={0}
-            stroke="#2A2A40"
+            stroke={tk.borderMed}
           />
           <Bar
             dataKey={targetKey}
@@ -315,8 +318,8 @@ function StatusPill({ complete, pAtt, rAtt }: { complete: boolean; pAtt: number 
   );
 }
 
-function AttPctCell({ pct }: { pct: number | null }) {
-  if (pct === null) return <span style={{ color: '#3A3A5A' }}>—</span>;
+function AttPctCell({ pct, tk }: { pct: number | null; tk: Tokens }) {
+  if (pct === null) return <span style={{ color: tk.t4 }}>—</span>;
   const color = pct >= 100 ? '#70DA25' : pct >= 85 ? '#2ABAFF' : '#EF2146';
   return (
     <span style={{ color, fontWeight: 700 }}>{pct.toFixed(1)}%</span>
@@ -328,6 +331,7 @@ function AttPctCell({ pct }: { pct: number | null }) {
 const TIME_ELAPSED_PCT = 79; // 79% of FY 2024 elapsed as of Oct 15
 
 export default function GoalsAttainment() {
+  const tk = useTokens();
   const [granularity, setGranularity] = useState<Granularity>('annual');
   const data = chartData[granularity];
 
@@ -337,14 +341,14 @@ export default function GoalsAttainment() {
   const wPct = attPct(24.3, 28.0);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="page-in flex flex-col gap-6">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>
+          <h1 className="text-2xl font-bold" style={{ color: tk.t1 }}>
             Goals &amp; Attainment
           </h1>
-          <p className="text-sm mt-1" style={{ color: '#3A3A5A' }}>
+          <p className="text-sm mt-1" style={{ color: tk.t2 }}>
             FY 2024&nbsp;&nbsp;·&nbsp;&nbsp;YTD as of Oct 15
             &nbsp;&nbsp;·&nbsp;&nbsp;{TIME_ELAPSED_PCT}% of year elapsed
           </p>
@@ -353,7 +357,7 @@ export default function GoalsAttainment() {
         {/* Granularity selector */}
         <div
           className="flex items-center gap-1 p-1 rounded-lg flex-shrink-0"
-          style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+          style={{ background: tk.tabBg, border: `1px solid ${tk.tabBdr}` }}
         >
           {(Object.keys(granularityMeta) as Granularity[]).map((g) => (
             <button
@@ -362,7 +366,7 @@ export default function GoalsAttainment() {
               className="px-4 py-1.5 rounded-md text-sm font-medium transition-all"
               style={{
                 background: granularity === g ? '#4E1683' : 'transparent',
-                color: granularity === g ? '#FFFFFF' : '#5A5A7A',
+                color: granularity === g ? tk.t1 : tk.t3,
               }}
             >
               {granularityMeta[g].label}
@@ -379,6 +383,7 @@ export default function GoalsAttainment() {
           target="$480M"
           pct={pPct}
           pacing={getPacing(pPct, TIME_ELAPSED_PCT)}
+          tk={tk}
         />
         <KPICard
           label="Revenue Closed"
@@ -386,6 +391,7 @@ export default function GoalsAttainment() {
           target="$185M"
           pct={rPct}
           pacing={getPacing(rPct, TIME_ELAPSED_PCT)}
+          tk={tk}
         />
         <KPICard
           label="Deals Won"
@@ -393,6 +399,7 @@ export default function GoalsAttainment() {
           target="1,200"
           pct={dPct}
           pacing={getPacing(dPct, TIME_ELAPSED_PCT)}
+          tk={tk}
         />
         <KPICard
           label="Avg Win Rate"
@@ -400,12 +407,13 @@ export default function GoalsAttainment() {
           target="28.0%"
           pct={wPct}
           pacing={getPacing(wPct, TIME_ELAPSED_PCT)}
+          tk={tk}
         />
       </div>
 
       {/* Charts */}
       <div>
-        <p className="text-xs font-medium mb-3" style={{ color: '#3A3A5A' }}>
+        <p className="text-xs font-medium mb-3" style={{ color: tk.t4 }}>
           {granularityMeta[granularity].subtitle}
         </p>
         <div className="grid grid-cols-2 gap-4">
@@ -414,34 +422,36 @@ export default function GoalsAttainment() {
             title="Pipeline Generated vs Target"
             targetKey="pTarget"
             actualKey="pActual"
+            tk={tk}
           />
           <AttainmentChart
             data={data}
             title="Revenue Closed vs Target"
             targetKey="rTarget"
             actualKey="rActual"
+            tk={tk}
           />
         </div>
       </div>
 
       {/* Quarterly Breakdown Table */}
-      <div className="rounded-xl overflow-hidden" style={{ border: '1px solid #2A2A40' }}>
+      <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.border}` }}>
         <div
           className="px-5 py-3 flex items-center justify-between"
-          style={{ background: '#13131F', borderBottom: '1px solid #2A2A40' }}
+          style={{ background: tk.card, borderBottom: `1px solid ${tk.divider}` }}
         >
-          <h3 className="text-sm font-semibold" style={{ color: '#FFFFFF' }}>
+          <h3 className="text-sm font-semibold" style={{ color: tk.t1 }}>
             Quarterly Breakdown
           </h3>
-          <span className="text-xs" style={{ color: '#3A3A5A' }}>
+          <span className="text-xs" style={{ color: tk.t4 }}>
             FY 2024
           </span>
         </div>
 
         <div style={{ overflowX: 'auto' }}>
-          <table className="w-full text-sm" style={{ background: '#0F0F1C' }}>
+          <table className="w-full text-sm" style={{ background: tk.cardDark }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid #1E1E32' }}>
+              <tr style={{ borderBottom: `1px solid ${tk.divider}` }}>
                 {[
                   'Period',
                   'Pipeline Target',
@@ -455,7 +465,7 @@ export default function GoalsAttainment() {
                   <th
                     key={h}
                     className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wider"
-                    style={{ color: '#3A3A5A', whiteSpace: 'nowrap' }}
+                    style={{ color: tk.t4, whiteSpace: 'nowrap' }}
                   >
                     {h}
                   </th>
@@ -471,30 +481,30 @@ export default function GoalsAttainment() {
                   <tr
                     key={i}
                     style={{
-                      borderBottom: '1px solid #1A1A2C',
-                      background: i % 2 === 0 ? '#0F0F1C' : '#111120',
+                      borderBottom: `1px solid ${tk.divider}`,
+                      background: i % 2 === 0 ? tk.cardDark : tk.card,
                     }}
                   >
-                    <td className="px-4 py-3 font-semibold" style={{ color: '#FFFFFF' }}>
+                    <td className="px-4 py-3 font-semibold" style={{ color: tk.t1 }}>
                       {row.q}
                     </td>
-                    <td className="px-4 py-3" style={{ color: '#5A5A7A' }}>
+                    <td className="px-4 py-3" style={{ color: tk.t3 }}>
                       {fmtM(row.pTarget)}
                     </td>
-                    <td className="px-4 py-3" style={{ color: '#FFFFFF' }}>
+                    <td className="px-4 py-3" style={{ color: tk.t1 }}>
                       {fmtM(row.pActual)}
                     </td>
                     <td className="px-4 py-3">
-                      <AttPctCell pct={pA} />
+                      <AttPctCell pct={pA} tk={tk} />
                     </td>
-                    <td className="px-4 py-3" style={{ color: '#5A5A7A' }}>
+                    <td className="px-4 py-3" style={{ color: tk.t3 }}>
                       {fmtM(row.rTarget)}
                     </td>
-                    <td className="px-4 py-3" style={{ color: '#FFFFFF' }}>
+                    <td className="px-4 py-3" style={{ color: tk.t1 }}>
                       {fmtM(row.rActual)}
                     </td>
                     <td className="px-4 py-3">
-                      <AttPctCell pct={rA} />
+                      <AttPctCell pct={rA} tk={tk} />
                     </td>
                     <td className="px-4 py-3">
                       <StatusPill complete={row.complete} pAtt={pA} rAtt={rA} />

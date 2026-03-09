@@ -14,6 +14,7 @@ import {
   Line,
   Legend,
 } from 'recharts';
+import { useTokens, Tokens } from '@/app/context/useTokens';
 
 type ModelId =
   | 'first_touch'
@@ -417,18 +418,18 @@ const STAGE_COLORS: Record<string, string> = {
 
 // ─── Custom Recharts Tooltip ──────────────────────────────────────────────────
 
-function AttrTooltip({ active, payload }: { active?: boolean; payload?: { payload: ChannelRow }[] }) {
+function AttrTooltip({ active, payload, tk }: { active?: boolean; payload?: { payload: ChannelRow }[]; tk: Tokens }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
     <div
       className="rounded-xl px-4 py-3 text-xs flex flex-col gap-1.5"
-      style={{ background: '#13131F', border: '1px solid #2A2A40', minWidth: 180 }}
+      style={{ background: tk.tooltipBg, border: `1px solid ${tk.tooltipBdr}`, minWidth: 180 }}
     >
-      <div className="font-bold" style={{ color: '#FFFFFF' }}>{d.channel}</div>
-      <div style={{ color: '#8888AA' }}>Revenue: <span style={{ color: '#70DA25', fontWeight: 700 }}>{fmtM(d.revenue)}</span></div>
-      <div style={{ color: '#8888AA' }}>Share: <span style={{ color: '#2ABAFF', fontWeight: 700 }}>{d.pct}%</span></div>
-      <div style={{ color: '#8888AA' }}>Deals: <span style={{ color: '#FFFFFF' }}>{d.deals}</span></div>
+      <div className="font-bold" style={{ color: tk.t1 }}>{d.channel}</div>
+      <div style={{ color: tk.t3 }}>Revenue: <span style={{ color: '#70DA25', fontWeight: 700 }}>{fmtM(d.revenue)}</span></div>
+      <div style={{ color: tk.t3 }}>Share: <span style={{ color: '#2ABAFF', fontWeight: 700 }}>{d.pct}%</span></div>
+      <div style={{ color: tk.t3 }}>Deals: <span style={{ color: tk.t1 }}>{d.deals}</span></div>
     </div>
   );
 }
@@ -436,6 +437,7 @@ function AttrTooltip({ active, payload }: { active?: boolean; payload?: { payloa
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function Attribution() {
+  const tk = useTokens();
   const [activeModel, setActiveModel] = useState<ModelId>('data_driven');
   const [activeTab, setActiveTab] = useState<SubTab>('overview');
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
@@ -453,18 +455,18 @@ export default function Attribution() {
   ];
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="page-in flex flex-col gap-8">
       {/* Header */}
       <div>
         <div className="flex items-center gap-3 mb-1">
-          <h1 className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>
+          <h1 className="text-2xl font-bold" style={{ color: tk.t1 }}>
             Attribution Intelligence
           </h1>
           <span className="px-2 py-0.5 rounded text-xs font-bold" style={{ background: 'rgba(42,186,255,0.12)', color: '#2ABAFF', letterSpacing: '0.08em' }}>
             MULTI-TOUCH
           </span>
         </div>
-        <p className="text-sm" style={{ color: '#3A3A5A' }}>
+        <p className="text-sm" style={{ color: tk.t4 }}>
           Revenue attribution across 8 models · Buyer journey analysis · Channel performance · SFDC + 6sense + Marketo + GA4
         </p>
       </div>
@@ -478,17 +480,17 @@ export default function Attribution() {
           { label: 'Avg Journey Length',    value: '9.4 tp',  color: '#ED8905',  sub: 'Touchpoints to close' },
           { label: 'Avg Days to Close',     value: '97 days', color: '#EF2146',  sub: 'Influenced accounts' },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl p-4" style={{ background: '#13131F', border: '1px solid #2A2A40' }}>
+          <div key={k.label} className="rounded-xl p-4" style={{ background: tk.card, border: `1px solid ${tk.borderMed}` }}>
             <div className="text-2xl font-bold" style={{ color: k.color }}>{k.value}</div>
-            <div className="text-xs font-semibold mt-1" style={{ color: '#FFFFFF' }}>{k.label}</div>
-            <div className="text-xs" style={{ color: '#3A3A5A' }}>{k.sub}</div>
+            <div className="text-xs font-semibold mt-1" style={{ color: tk.t1 }}>{k.label}</div>
+            <div className="text-xs" style={{ color: tk.t4 }}>{k.sub}</div>
           </div>
         ))}
       </div>
 
       {/* Attribution Model Selector */}
       <div className="flex flex-col gap-3">
-        <p className="text-xs font-bold tracking-wider" style={{ color: '#3A3A5A', letterSpacing: '0.1em' }}>
+        <p className="text-xs font-bold tracking-wider" style={{ color: tk.t4, letterSpacing: '0.1em' }}>
           ATTRIBUTION MODEL
         </p>
         <div className="grid grid-cols-4 gap-2">
@@ -498,13 +500,13 @@ export default function Attribution() {
               onClick={() => setActiveModel(m.id)}
               className="rounded-xl px-4 py-3 text-left transition-all"
               style={{
-                background: activeModel === m.id ? 'rgba(78,22,131,0.4)' : '#0F0F1C',
-                border: `1px solid ${activeModel === m.id ? '#7B13E8' : '#2A2A40'}`,
+                background: activeModel === m.id ? 'rgba(78,22,131,0.4)' : tk.cardDark,
+                border: `1px solid ${activeModel === m.id ? '#7B13E8' : tk.borderMed}`,
                 boxShadow: activeModel === m.id ? '0 0 16px rgba(123,19,232,0.2)' : 'none',
               }}
             >
-              <div className="text-sm font-bold" style={{ color: activeModel === m.id ? '#FFFFFF' : '#8888AA' }}>{m.label}</div>
-              <div className="text-xs mt-0.5" style={{ color: activeModel === m.id ? '#AA56FD' : '#3A3A5A' }}>{m.shortDesc}</div>
+              <div className="text-sm font-bold" style={{ color: activeModel === m.id ? tk.t1 : tk.t3 }}>{m.label}</div>
+              <div className="text-xs mt-0.5" style={{ color: activeModel === m.id ? '#AA56FD' : tk.t4 }}>{m.shortDesc}</div>
             </button>
           ))}
         </div>
@@ -515,13 +517,13 @@ export default function Attribution() {
               onClick={() => setActiveModel(m.id)}
               className="rounded-xl px-4 py-3 text-left transition-all"
               style={{
-                background: activeModel === m.id ? 'rgba(78,22,131,0.4)' : '#0F0F1C',
-                border: `1px solid ${activeModel === m.id ? '#7B13E8' : '#2A2A40'}`,
+                background: activeModel === m.id ? 'rgba(78,22,131,0.4)' : tk.cardDark,
+                border: `1px solid ${activeModel === m.id ? '#7B13E8' : tk.borderMed}`,
                 boxShadow: activeModel === m.id ? '0 0 16px rgba(123,19,232,0.2)' : 'none',
               }}
             >
-              <div className="text-sm font-bold" style={{ color: activeModel === m.id ? '#FFFFFF' : '#8888AA' }}>{m.label}</div>
-              <div className="text-xs mt-0.5" style={{ color: activeModel === m.id ? '#AA56FD' : '#3A3A5A' }}>{m.shortDesc}</div>
+              <div className="text-sm font-bold" style={{ color: activeModel === m.id ? tk.t1 : tk.t3 }}>{m.label}</div>
+              <div className="text-xs mt-0.5" style={{ color: activeModel === m.id ? '#AA56FD' : tk.t4 }}>{m.shortDesc}</div>
             </button>
           ))}
         </div>
@@ -532,14 +534,14 @@ export default function Attribution() {
           </span>
           <div>
             <span className="text-xs font-bold" style={{ color: '#AA56FD' }}>{current.label}: </span>
-            <span className="text-xs" style={{ color: '#8888AA' }}>{current.desc}</span>
-            <span className="text-xs" style={{ color: '#5A5A7A' }}> · <em>{current.creditMap}</em></span>
+            <span className="text-xs" style={{ color: tk.t3 }}>{current.desc}</span>
+            <span className="text-xs" style={{ color: tk.t3 }}> · <em>{current.creditMap}</em></span>
           </div>
         </div>
       </div>
 
       {/* Sub-tabs */}
-      <div className="flex gap-1 p-1 rounded-xl" style={{ background: '#0F0F1C', border: '1px solid #1E1E32' }}>
+      <div className="flex gap-1 p-1 rounded-xl" style={{ background: tk.tabBg, border: `1px solid ${tk.tabBdr}` }}>
         {subTabs.map((t) => (
           <button
             key={t.id}
@@ -547,7 +549,7 @@ export default function Attribution() {
             className="flex-1 px-3 py-2 rounded-lg text-xs font-semibold transition-all"
             style={{
               background: activeTab === t.id ? '#4E1683' : 'transparent',
-              color: activeTab === t.id ? '#FFFFFF' : '#5A5A7A',
+              color: activeTab === t.id ? tk.t1 : tk.t3,
             }}
           >
             {t.label}
@@ -559,13 +561,13 @@ export default function Attribution() {
       {activeTab === 'overview' && (
         <div className="flex flex-col gap-6">
           {/* Bar chart */}
-          <div className="rounded-xl p-6" style={{ background: '#13131F', border: '1px solid #2A2A40' }}>
+          <div className="rounded-xl p-6" style={{ background: tk.card, border: `1px solid ${tk.borderMed}` }}>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <div className="text-sm font-bold" style={{ color: '#FFFFFF' }}>
+                <div className="text-sm font-bold" style={{ color: tk.t1 }}>
                   Attributed Revenue by Channel — {current.label}
                 </div>
-                <div className="text-xs mt-0.5" style={{ color: '#3A3A5A' }}>
+                <div className="text-xs mt-0.5" style={{ color: tk.t4 }}>
                   Total: {fmtM(total)} · {rows[0].deals + rows[1].deals} deals
                 </div>
               </div>
@@ -576,23 +578,23 @@ export default function Attribution() {
                 data={[...rows].sort((a, b) => b.revenue - a.revenue)}
                 margin={{ left: 110, right: 60, top: 4, bottom: 4 }}
               >
-                <CartesianGrid horizontal={false} stroke="#1E1E32" />
+                <CartesianGrid horizontal={false} stroke={tk.dividerMed} />
                 <XAxis
                   type="number"
                   tickFormatter={(v) => `$${(v / 1000000).toFixed(0)}M`}
-                  tick={{ fill: '#3A3A5A', fontSize: 11 }}
+                  tick={{ fill: tk.t4, fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
                   type="category"
                   dataKey="channel"
-                  tick={{ fill: '#8888AA', fontSize: 11 }}
+                  tick={{ fill: tk.t3, fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   width={108}
                 />
-                <Tooltip content={<AttrTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
+                <Tooltip content={(props) => <AttrTooltip {...props} tk={tk} />} cursor={{ fill: tk.hoverBg }} />
                 <Bar dataKey="revenue" radius={[0, 4, 4, 0]} maxBarSize={24}>
                   {[...rows].sort((a, b) => b.revenue - a.revenue).map((r) => (
                     <Cell key={r.channel} fill={CHANNEL_COLORS[r.channel] || '#4E1683'} fillOpacity={0.9} />
@@ -603,12 +605,12 @@ export default function Attribution() {
           </div>
 
           {/* Table */}
-          <div className="rounded-xl overflow-hidden" style={{ border: '1px solid #2A2A40' }}>
+          <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.borderMed}` }}>
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ background: '#0F0F1C', borderBottom: '1px solid #2A2A40' }}>
+                <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.borderMed}` }}>
                   {['Rank', 'Channel', 'Attributed Revenue', '% of Total', '# Deals', 'Avg Deal Size'].map((h) => (
-                    <th key={h} className="px-5 py-3 text-left text-xs font-semibold" style={{ color: '#3A3A5A', letterSpacing: '0.06em' }}>
+                    <th key={h} className="px-5 py-3 text-left text-xs font-semibold" style={{ color: tk.t4, letterSpacing: '0.06em' }}>
                       {h}
                     </th>
                   ))}
@@ -616,25 +618,25 @@ export default function Attribution() {
               </thead>
               <tbody>
                 {[...rows].sort((a, b) => b.revenue - a.revenue).map((r, i) => (
-                  <tr key={r.channel} style={{ background: i % 2 === 0 ? '#13131F' : '#0F0F1C', borderBottom: '1px solid #1E1E32' }}>
-                    <td className="px-5 py-3 text-xs font-bold" style={{ color: '#3A3A5A' }}>#{i + 1}</td>
+                  <tr key={r.channel} style={{ background: i % 2 === 0 ? tk.card : tk.cardDark, borderBottom: `1px solid ${tk.dividerMed}` }}>
+                    <td className="px-5 py-3 text-xs font-bold" style={{ color: tk.t4 }}>#{i + 1}</td>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: CHANNEL_COLORS[r.channel] || '#4E1683' }} />
-                        <span className="font-semibold text-sm" style={{ color: '#FFFFFF' }}>{r.channel}</span>
+                        <span className="font-semibold text-sm" style={{ color: tk.t1 }}>{r.channel}</span>
                       </div>
                     </td>
                     <td className="px-5 py-3 font-bold" style={{ color: '#70DA25' }}>{fmtM(r.revenue)}</td>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
-                        <div className="rounded-full overflow-hidden flex-shrink-0" style={{ background: '#0F0F1C', height: 4, width: 60 }}>
+                        <div className="rounded-full overflow-hidden flex-shrink-0" style={{ background: tk.cardDark, height: 4, width: 60 }}>
                           <div style={{ width: `${r.pct}%`, height: '100%', background: CHANNEL_COLORS[r.channel] || '#4E1683', borderRadius: 9999 }} />
                         </div>
-                        <span className="text-xs font-bold" style={{ color: '#FFFFFF' }}>{r.pct}%</span>
+                        <span className="text-xs font-bold" style={{ color: tk.t1 }}>{r.pct}%</span>
                       </div>
                     </td>
-                    <td className="px-5 py-3 text-xs" style={{ color: '#8888AA' }}>{r.deals}</td>
-                    <td className="px-5 py-3 text-xs" style={{ color: '#8888AA' }}>{fmtK(Math.round(r.revenue / r.deals / 1000) * 1000)}</td>
+                    <td className="px-5 py-3 text-xs" style={{ color: tk.t3 }}>{r.deals}</td>
+                    <td className="px-5 py-3 text-xs" style={{ color: tk.t3 }}>{fmtK(Math.round(r.revenue / r.deals / 1000) * 1000)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -648,12 +650,12 @@ export default function Attribution() {
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Most Common Winning Journey Paths</p>
-              <p className="text-xs mt-0.5" style={{ color: '#3A3A5A' }}>
+              <p className="text-sm font-bold" style={{ color: tk.t1 }}>Most Common Winning Journey Paths</p>
+              <p className="text-xs mt-0.5" style={{ color: tk.t4 }}>
                 Top sequences of touchpoints that lead to Closed Won · Ranked by win rate
               </p>
             </div>
-            <div className="flex items-center gap-3 text-xs" style={{ color: '#3A3A5A' }}>
+            <div className="flex items-center gap-3 text-xs" style={{ color: tk.t4 }}>
               {['Awareness', 'Consideration', 'Evaluation', 'Decision'].map((s) => (
                 <span key={s} className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full" style={{ background: STAGE_COLORS[s] }} />{s}
@@ -667,11 +669,11 @@ export default function Attribution() {
               <div
                 key={i}
                 className="rounded-xl p-5 flex flex-col gap-4"
-                style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+                style={{ background: tk.card, border: `1px solid ${tk.borderMed}` }}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold" style={{ color: '#3A3A5A' }}>#{i + 1}</span>
+                    <span className="text-xs font-bold" style={{ color: tk.t4 }}>#{i + 1}</span>
                     {jp.path.map((step, j) => (
                       <span key={j} className="flex items-center gap-2">
                         <span
@@ -681,14 +683,14 @@ export default function Attribution() {
                           {step}
                         </span>
                         {j < jp.path.length - 1 && (
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2A2A40" strokeWidth="2">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={tk.borderMed} strokeWidth="2">
                             <path d="M5 12h14M12 5l7 7-7 7" />
                           </svg>
                         )}
                       </span>
                     ))}
                     <span className="flex items-center gap-1">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2A2A40" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={tk.borderMed} strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                       <span className="px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: 'rgba(112,218,37,0.15)', color: '#70DA25', border: '1px solid rgba(112,218,37,0.3)' }}>
                         Close
                       </span>
@@ -697,19 +699,19 @@ export default function Attribution() {
                 </div>
                 <div className="grid grid-cols-4 gap-4">
                   <div>
-                    <div className="text-xs" style={{ color: '#3A3A5A' }}>Win Rate</div>
+                    <div className="text-xs" style={{ color: tk.t4 }}>Win Rate</div>
                     <div className="text-lg font-bold" style={{ color: jp.winRate >= 45 ? '#70DA25' : jp.winRate >= 35 ? '#ED8905' : '#EF2146' }}>{jp.winRate}%</div>
                   </div>
                   <div>
-                    <div className="text-xs" style={{ color: '#3A3A5A' }}>Avg Deal Size</div>
-                    <div className="text-lg font-bold" style={{ color: '#FFFFFF' }}>{fmtK(jp.avgArr)}</div>
+                    <div className="text-xs" style={{ color: tk.t4 }}>Avg Deal Size</div>
+                    <div className="text-lg font-bold" style={{ color: tk.t1 }}>{fmtK(jp.avgArr)}</div>
                   </div>
                   <div>
-                    <div className="text-xs" style={{ color: '#3A3A5A' }}>Accounts on Path</div>
+                    <div className="text-xs" style={{ color: tk.t4 }}>Accounts on Path</div>
                     <div className="text-lg font-bold" style={{ color: '#2ABAFF' }}>{jp.accounts}</div>
                   </div>
                   <div>
-                    <div className="text-xs" style={{ color: '#3A3A5A' }}>Avg Days to Close</div>
+                    <div className="text-xs" style={{ color: tk.t4 }}>Avg Days to Close</div>
                     <div className="text-lg font-bold" style={{ color: jp.days < 80 ? '#70DA25' : jp.days < 120 ? '#ED8905' : '#EF2146' }}>{jp.days}d</div>
                   </div>
                 </div>
@@ -723,8 +725,8 @@ export default function Attribution() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2ABAFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
               Path Intelligence Insight
             </p>
-            <p className="text-xs mt-1.5" style={{ color: '#8888AA', lineHeight: 1.6 }}>
-              The highest win-rate path (51%) flows through <strong style={{ color: '#FFFFFF' }}>Events → 6sense ABM → SDR Outreach</strong> and closes in just 74 days — 23 days faster than average. This pattern suggests that in-person event interactions followed by ABM retargeting dramatically accelerate deal velocity. Recommendation: allocate more SDR follow-up capacity within 72h of event interactions.
+            <p className="text-xs mt-1.5" style={{ color: tk.t3, lineHeight: 1.6 }}>
+              The highest win-rate path (51%) flows through <strong style={{ color: tk.t1 }}>Events → 6sense ABM → SDR Outreach</strong> and closes in just 74 days — 23 days faster than average. This pattern suggests that in-person event interactions followed by ABM retargeting dramatically accelerate deal velocity. Recommendation: allocate more SDR follow-up capacity within 72h of event interactions.
             </p>
           </div>
         </div>
@@ -733,30 +735,30 @@ export default function Attribution() {
       {/* ── ACCOUNT JOURNEYS TAB ─────────────────────────────────────────────── */}
       {activeTab === 'accounts' && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Full Account Journey Timelines</p>
-          <p className="text-xs" style={{ color: '#3A3A5A' }}>
+          <p className="text-sm font-bold" style={{ color: tk.t1 }}>Full Account Journey Timelines</p>
+          <p className="text-xs" style={{ color: tk.t4 }}>
             Complete touchpoint sequence for select Fortune 500 accounts — click to expand
           </p>
 
           {accountJourneys.map((aj) => {
             const isOpen = selectedAccount === aj.account;
             return (
-              <div key={aj.account} className="rounded-xl overflow-hidden" style={{ border: '1px solid #2A2A40' }}>
+              <div key={aj.account} className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.borderMed}` }}>
                 {/* Header */}
                 <button
                   className="w-full flex items-center gap-4 px-5 py-4 text-left"
-                  style={{ background: isOpen ? 'rgba(78,22,131,0.2)' : '#13131F' }}
+                  style={{ background: isOpen ? 'rgba(78,22,131,0.2)' : tk.card }}
                   onClick={() => setSelectedAccount(isOpen ? null : aj.account)}
                 >
                   <div
                     className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold"
-                    style={{ background: '#0F0F1C', border: '1px solid #2A2A40', color: '#5A5A7A' }}
+                    style={{ background: tk.cardDark, border: `1px solid ${tk.borderMed}`, color: tk.t3 }}
                   >
                     {aj.account.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="flex-1">
-                    <div className="text-sm font-bold" style={{ color: '#FFFFFF' }}>{aj.account}</div>
-                    <div className="text-xs" style={{ color: '#5A5A7A' }}>{aj.industry} · {aj.touchpoints.length} touchpoints · {aj.days} days</div>
+                    <div className="text-sm font-bold" style={{ color: tk.t1 }}>{aj.account}</div>
+                    <div className="text-xs" style={{ color: tk.t3 }}>{aj.industry} · {aj.touchpoints.length} touchpoints · {aj.days} days</div>
                   </div>
                   <span
                     className="text-xs px-2 py-0.5 rounded-full font-semibold"
@@ -769,7 +771,7 @@ export default function Attribution() {
                   </span>
                   <span className="font-bold text-sm" style={{ color: '#70DA25' }}>{fmtK(aj.arr)}</span>
                   <svg
-                    width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A5A7A" strokeWidth="2"
+                    width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={tk.t3} strokeWidth="2"
                     style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }}
                   >
                     <polyline points="6 9 12 15 18 9" />
@@ -778,7 +780,7 @@ export default function Attribution() {
 
                 {/* Timeline */}
                 {isOpen && (
-                  <div className="px-5 pb-6 pt-2" style={{ borderTop: '1px solid #1E1E32' }}>
+                  <div className="px-5 pb-6 pt-2" style={{ borderTop: `1px solid ${tk.dividerMed}` }}>
                     {/* Mini header row: buyer stages */}
                     <div className="flex items-center gap-4 mb-4 text-xs">
                       {Object.entries(STAGE_COLORS).map(([s, c]) => (
@@ -791,7 +793,7 @@ export default function Attribution() {
                     {/* Timeline line */}
                     <div className="relative flex flex-col gap-0">
                       {aj.touchpoints.map((tp, i) => {
-                        const stageColor = STAGE_COLORS[tp.buyerStage] || '#5A5A7A';
+                        const stageColor = STAGE_COLORS[tp.buyerStage] || tk.t3;
                         const chColor = CHANNEL_COLORS_SHORT[tp.channel] || '#4E1683';
                         const isLast = i === aj.touchpoints.length - 1;
                         return (
@@ -805,7 +807,7 @@ export default function Attribution() {
                                   top: 28,
                                   width: 2,
                                   height: 'calc(100% - 4px)',
-                                  background: 'linear-gradient(180deg, #2A2A40 0%, transparent 100%)',
+                                  background: `linear-gradient(180deg, ${tk.borderMed} 0%, transparent 100%)`,
                                 }}
                               />
                             )}
@@ -826,7 +828,7 @@ export default function Attribution() {
                             {/* Content */}
                             <div className="flex-1 pb-4">
                               <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                                <span className="text-xs font-bold" style={{ color: '#5A5A7A' }}>{tp.date}</span>
+                                <span className="text-xs font-bold" style={{ color: tk.t3 }}>{tp.date}</span>
                                 <span
                                   className="text-xs px-2 py-0.5 rounded font-semibold"
                                   style={{ background: `${chColor}15`, color: chColor, border: `1px solid ${chColor}25` }}
@@ -837,7 +839,7 @@ export default function Attribution() {
                                   {tp.buyerStage}
                                 </span>
                               </div>
-                              <p className="text-xs" style={{ color: '#8888AA', lineHeight: 1.5 }}>{tp.action}</p>
+                              <p className="text-xs" style={{ color: tk.t3, lineHeight: 1.5 }}>{tp.action}</p>
                             </div>
                           </div>
                         );
@@ -855,8 +857,8 @@ export default function Attribution() {
       {activeTab === 'stages' && (
         <div className="flex flex-col gap-6">
           <div>
-            <p className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Channel Influence by Buyer Stage</p>
-            <p className="text-xs mt-0.5" style={{ color: '#3A3A5A' }}>
+            <p className="text-sm font-bold" style={{ color: tk.t1 }}>Channel Influence by Buyer Stage</p>
+            <p className="text-xs mt-0.5" style={{ color: tk.t4 }}>
               Which channels influence accounts at each stage of the buying journey
             </p>
           </div>
@@ -866,14 +868,14 @@ export default function Attribution() {
               <div
                 key={stage.stage}
                 className="rounded-xl p-5"
-                style={{ background: '#13131F', border: `1px solid ${stage.color}30` }}
+                style={{ background: tk.card, border: `1px solid ${stage.color}30` }}
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-3 h-3 rounded-full" style={{ background: stage.color }} />
                     <div>
-                      <div className="text-sm font-bold" style={{ color: '#FFFFFF' }}>{stage.stage}</div>
-                      <div className="text-xs" style={{ color: '#3A3A5A' }}>
+                      <div className="text-sm font-bold" style={{ color: tk.t1 }}>{stage.stage}</div>
+                      <div className="text-xs" style={{ color: tk.t4 }}>
                         {stage.totalAccounts.toLocaleString()} accounts · {stage.avgTouchpoints} avg touchpoints
                       </div>
                     </div>
@@ -889,8 +891,8 @@ export default function Attribution() {
                 <div className="flex flex-col gap-2.5">
                   {stage.channels.map((ch) => (
                     <div key={ch.channel} className="flex items-center gap-3">
-                      <div className="text-xs w-32 flex-shrink-0" style={{ color: '#8888AA' }}>{ch.channel}</div>
-                      <div className="flex-1 rounded-full overflow-hidden" style={{ background: '#0F0F1C', height: 6 }}>
+                      <div className="text-xs w-32 flex-shrink-0" style={{ color: tk.t3 }}>{ch.channel}</div>
+                      <div className="flex-1 rounded-full overflow-hidden" style={{ background: tk.cardDark, height: 6 }}>
                         <div
                           style={{
                             width: `${ch.pct}%`,
@@ -903,7 +905,7 @@ export default function Attribution() {
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0 w-24 justify-end">
                         <span className="text-xs font-bold" style={{ color: CHANNEL_COLORS[ch.channel] || stage.color }}>{ch.pct}%</span>
-                        <span className="text-xs" style={{ color: '#3A3A5A' }}>{ch.accounts.toLocaleString()} accts</span>
+                        <span className="text-xs" style={{ color: tk.t4 }}>{ch.accounts.toLocaleString()} accts</span>
                       </div>
                     </div>
                   ))}
@@ -918,19 +920,19 @@ export default function Attribution() {
       {activeTab === 'compare' && (
         <div className="flex flex-col gap-6">
           <div>
-            <p className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Multi-Model Revenue Comparison</p>
-            <p className="text-xs mt-0.5" style={{ color: '#3A3A5A' }}>
+            <p className="text-sm font-bold" style={{ color: tk.t1 }}>Multi-Model Revenue Comparison</p>
+            <p className="text-xs mt-0.5" style={{ color: tk.t4 }}>
               Channel revenue attribution (in $M) across 4 key models side-by-side — revealing model variance
             </p>
           </div>
 
-          <div className="rounded-xl p-6" style={{ background: '#13131F', border: '1px solid #2A2A40' }}>
+          <div className="rounded-xl p-6" style={{ background: tk.card, border: `1px solid ${tk.borderMed}` }}>
             <ResponsiveContainer width="100%" height={380}>
               <BarChart data={compareData} margin={{ left: 16, right: 16, top: 8, bottom: 50 }}>
-                <CartesianGrid vertical={false} stroke="#1E1E32" />
+                <CartesianGrid vertical={false} stroke={tk.dividerMed} />
                 <XAxis
                   dataKey="channel"
-                  tick={{ fill: '#5A5A7A', fontSize: 10 }}
+                  tick={{ fill: tk.t3, fontSize: 10 }}
                   axisLine={false}
                   tickLine={false}
                   interval={0}
@@ -939,17 +941,17 @@ export default function Attribution() {
                 />
                 <YAxis
                   tickFormatter={(v) => `$${v}M`}
-                  tick={{ fill: '#3A3A5A', fontSize: 11 }}
+                  tick={{ fill: tk.t4, fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
-                  contentStyle={{ background: '#13131F', border: '1px solid #2A2A40', borderRadius: 12, fontSize: 11 }}
-                  labelStyle={{ color: '#FFFFFF' }}
+                  contentStyle={{ background: tk.tooltipBg, border: `1px solid ${tk.tooltipBdr}`, borderRadius: 12, fontSize: 11 }}
+                  labelStyle={{ color: tk.t1 }}
                   formatter={(val) => [`$${val}M`, undefined]}
                 />
                 <Legend
-                  wrapperStyle={{ paddingTop: 12, fontSize: 11, color: '#8888AA' }}
+                  wrapperStyle={{ paddingTop: 12, fontSize: 11, color: tk.t3 }}
                   formatter={(val) => MODELS.find((m) => m.id === val)?.label || val}
                 />
                 <Bar dataKey="first_touch" fill="#5A5A7A"  fillOpacity={0.85} radius={[3,3,0,0]} maxBarSize={16} />
@@ -961,16 +963,16 @@ export default function Attribution() {
           </div>
 
           {/* Insight table */}
-          <div className="rounded-xl overflow-hidden" style={{ border: '1px solid #2A2A40' }}>
-            <div className="px-5 py-3 flex items-center gap-3" style={{ background: '#0F0F1C', borderBottom: '1px solid #2A2A40' }}>
-              <span className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Model Variance Analysis</span>
-              <span className="text-xs" style={{ color: '#3A3A5A' }}>Channels that swing most across models signal measurement risk</span>
+          <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.borderMed}` }}>
+            <div className="px-5 py-3 flex items-center gap-3" style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.borderMed}` }}>
+              <span className="text-sm font-bold" style={{ color: tk.t1 }}>Model Variance Analysis</span>
+              <span className="text-xs" style={{ color: tk.t4 }}>Channels that swing most across models signal measurement risk</span>
             </div>
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ background: '#0F0F1C', borderBottom: '1px solid #1E1E32' }}>
+                <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.dividerMed}` }}>
                   {['Channel', 'First Touch', 'Linear', 'U-Shaped', 'Data Driven', 'Variance', 'Insight'].map((h) => (
-                    <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold" style={{ color: '#3A3A5A', letterSpacing: '0.05em' }}>
+                    <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold" style={{ color: tk.t4, letterSpacing: '0.05em' }}>
                       {h}
                     </th>
                   ))}
@@ -990,15 +992,15 @@ export default function Attribution() {
                     'Low variance — consistent influence';
                   const insightColor = variance > 3 ? '#EF2146' : variance > 1.8 ? '#ED8905' : '#70DA25';
                   return (
-                    <tr key={ch} style={{ background: i % 2 === 0 ? '#13131F' : '#0F0F1C', borderBottom: '1px solid #1E1E32' }}>
-                      <td className="px-4 py-2.5 font-semibold text-xs" style={{ color: '#FFFFFF' }}>
+                    <tr key={ch} style={{ background: i % 2 === 0 ? tk.card : tk.cardDark, borderBottom: `1px solid ${tk.dividerMed}` }}>
+                      <td className="px-4 py-2.5 font-semibold text-xs" style={{ color: tk.t1 }}>
                         <div className="flex items-center gap-2">
                           <span className="w-2 h-2 rounded-full" style={{ background: CHANNEL_COLORS[ch] || '#4E1683' }} />
                           {ch}
                         </div>
                       </td>
                       {[ft, li, us, dd].map((v, j) => (
-                        <td key={j} className="px-4 py-2.5 text-xs font-semibold" style={{ color: v === Math.max(ft, li, us, dd) ? '#70DA25' : '#8888AA' }}>
+                        <td key={j} className="px-4 py-2.5 text-xs font-semibold" style={{ color: v === Math.max(ft, li, us, dd) ? '#70DA25' : tk.t3 }}>
                           {v > 0 ? fmtK(v) : '—'}
                         </td>
                       ))}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTokens } from '@/app/context/useTokens';
+
 const channels = [
   {
     name: 'LinkedIn Ads',
@@ -59,20 +61,22 @@ const channels = [
 ];
 
 export default function PaidMedia() {
+  const tk = useTokens();
+
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>
+        <h1 className="text-2xl font-bold" style={{ color: tk.t1 }}>
           Paid Media &amp; Campaigns
         </h1>
-        <p className="text-sm mt-1" style={{ color: '#3A3A5A' }}>
+        <p className="text-sm mt-1" style={{ color: tk.t4 }}>
           Multi-channel performance · Surge indicators · Trend analysis
         </p>
       </div>
 
       <div
         className="rounded-xl p-8 flex flex-col gap-8"
-        style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+        style={{ background: tk.card, border: `1px solid ${tk.border}` }}
       >
         {/* Badge */}
         <div className="flex flex-col items-center gap-3 text-center">
@@ -82,10 +86,10 @@ export default function PaidMedia() {
           >
             MODULE 3 · COMING SOON
           </div>
-          <h2 className="text-xl font-bold" style={{ color: '#FFFFFF' }}>
+          <h2 className="text-xl font-bold" style={{ color: tk.t1 }}>
             Multi-Channel Campaign Intelligence
           </h2>
-          <p className="text-sm max-w-lg" style={{ color: '#5A5A7A' }}>
+          <p className="text-sm max-w-lg" style={{ color: tk.t3 }}>
             Unified view of paid media performance across all channels with AI-powered surge
             detection, budget pacing, and optimization recommendations.
           </p>
@@ -98,8 +102,8 @@ export default function PaidMedia() {
               key={ch.name}
               className="rounded-xl p-4 flex flex-col gap-3"
               style={{
-                background: '#0F0F1C',
-                border: ch.surge ? '1px solid rgba(237,137,5,0.4)' : '1px solid #1E1E32',
+                background: tk.cardDark,
+                border: ch.surge ? '1px solid rgba(237,137,5,0.4)' : `1px solid ${tk.dividerMed}`,
                 opacity: 0.75,
                 position: 'relative',
               }}
@@ -120,16 +124,16 @@ export default function PaidMedia() {
                 >
                   {ch.abbr}
                 </div>
-                <span className="text-xs font-semibold leading-tight" style={{ color: '#8888AA' }}>
+                <span className="text-xs font-semibold leading-tight" style={{ color: tk.t2 }}>
                   {ch.name}
                 </span>
               </div>
 
               <div>
-                <div className="text-xl font-bold" style={{ color: '#FFFFFF' }}>
+                <div className="text-xl font-bold" style={{ color: tk.t1 }}>
                   {ch.spend}
                 </div>
-                <div className="text-xs" style={{ color: '#3A3A5A' }}>
+                <div className="text-xs" style={{ color: tk.t4 }}>
                   Spend
                 </div>
               </div>
@@ -141,8 +145,8 @@ export default function PaidMedia() {
                   { label: 'CPL', val: ch.cpl },
                 ].map((row) => (
                   <div key={row.label} className="flex justify-between text-xs">
-                    <span style={{ color: '#3A3A5A' }}>{row.label}</span>
-                    <span style={{ color: '#8888AA' }}>{row.val}</span>
+                    <span style={{ color: tk.t4 }}>{row.label}</span>
+                    <span style={{ color: tk.t2 }}>{row.val}</span>
                   </div>
                 ))}
               </div>
@@ -187,13 +191,13 @@ export default function PaidMedia() {
             <div
               key={f.title}
               className="rounded-lg p-4"
-              style={{ background: '#0D0D17', border: '1px solid #1E1E32' }}
+              style={{ background: tk.cardDark, border: `1px solid ${tk.dividerMed}` }}
             >
               <div className="mb-2">{f.icon}</div>
-              <div className="text-sm font-semibold mb-1" style={{ color: '#FFFFFF' }}>
+              <div className="text-sm font-semibold mb-1" style={{ color: tk.t1 }}>
                 {f.title}
               </div>
-              <div className="text-xs" style={{ color: '#5A5A7A' }}>
+              <div className="text-xs" style={{ color: tk.t3 }}>
                 {f.desc}
               </div>
             </div>

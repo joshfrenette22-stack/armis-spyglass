@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTokens } from '@/app/context/useTokens';
 
 function SrcIcon({ id, color }: { id: string; color: string }) {
   const p = { fill: 'none', stroke: color, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -106,14 +107,15 @@ export default function DataFlow() {
   const [activeSource, setActiveSource] = useState<string | null>(null);
   const [highlightStep, setHighlightStep] = useState<number | null>(null);
   const tick = useAnimatedParticles(true);
+  const tk = useTokens();
 
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>
+        <h1 className="text-2xl font-bold" style={{ color: tk.t1 }}>
           Data Flow
         </h1>
-        <p className="text-sm mt-1" style={{ color: '#3A3A5A' }}>
+        <p className="text-sm mt-1" style={{ color: tk.t4 }}>
           Martech architecture · Real-time data ingestion, normalization, and unification pipeline
         </p>
       </div>
@@ -121,11 +123,11 @@ export default function DataFlow() {
       {/* Live Status Bar */}
       <div
         className="rounded-xl p-4 flex items-center gap-6"
-        style={{ background: '#13131F', border: '1px solid #2A2A40' }}
+        style={{ background: tk.card, border: `1px solid ${tk.border}` }}
       >
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 text-sm font-bold" style={{ color: '#70DA25' }}><span className="inline-block rounded-full" style={{ width: 7, height: 7, background: '#70DA25' }} /> LIVE</span>
-          <span className="text-xs" style={{ color: '#3A3A5A' }}>Pipeline running</span>
+          <span className="text-xs" style={{ color: tk.t3 }}>Pipeline running</span>
         </div>
         {[
           { label: 'Total Records', value: '757K' },
@@ -135,8 +137,8 @@ export default function DataFlow() {
           { label: 'Data Quality', value: '98.4%' },
         ].map((s) => (
           <div key={s.label} className="flex flex-col">
-            <span className="text-sm font-bold" style={{ color: '#FFFFFF' }}>{s.value}</span>
-            <span className="text-xs" style={{ color: '#3A3A5A' }}>{s.label}</span>
+            <span className="text-sm font-bold" style={{ color: tk.t1 }}>{s.value}</span>
+            <span className="text-xs" style={{ color: tk.t3 }}>{s.label}</span>
           </div>
         ))}
       </div>
@@ -144,14 +146,14 @@ export default function DataFlow() {
       {/* Main Flow Diagram */}
       <div
         className="rounded-xl p-8 flex flex-col gap-0"
-        style={{ background: '#13131F', border: '1px solid #2A2A40', position: 'relative', overflow: 'hidden' }}
+        style={{ background: tk.card, border: `1px solid ${tk.border}`, position: 'relative', overflow: 'hidden' }}
       >
         {/* Background grid */}
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: 'radial-gradient(circle, #2A2A40 1px, transparent 1px)',
+            backgroundImage: `radial-gradient(circle, ${tk.borderMed} 1px, transparent 1px)`,
             backgroundSize: '32px 32px',
             opacity: 0.3,
           }}
@@ -159,7 +161,7 @@ export default function DataFlow() {
 
         {/* Sources Row */}
         <div className="relative z-10">
-          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: '#3A3A5A', letterSpacing: '0.12em' }}>
+          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t3, letterSpacing: '0.12em' }}>
             DATA SOURCES
           </p>
           <div className="grid grid-cols-6 gap-3">
@@ -169,16 +171,16 @@ export default function DataFlow() {
                 onClick={() => setActiveSource(activeSource === src.id ? null : src.id)}
                 className="rounded-xl p-4 flex flex-col items-center gap-2 transition-all hover:scale-105 cursor-pointer"
                 style={{
-                  background: activeSource === src.id ? `${src.color}18` : '#0F0F1C',
-                  border: `1px solid ${activeSource === src.id ? src.color : '#2A2A40'}`,
+                  background: activeSource === src.id ? `${src.color}18` : tk.cardDark,
+                  border: `1px solid ${activeSource === src.id ? src.color : tk.borderMed}`,
                   boxShadow: activeSource === src.id ? `0 0 16px ${src.color}30` : 'none',
                 }}
               >
                 <SrcIcon id={src.id} color={src.color} />
-                <span className="text-xs font-bold text-center leading-tight" style={{ color: '#FFFFFF' }}>
+                <span className="text-xs font-bold text-center leading-tight" style={{ color: tk.t1 }}>
                   {src.label}
                 </span>
-                <span className="text-xs text-center leading-tight" style={{ color: '#5A5A7A' }}>
+                <span className="text-xs text-center leading-tight" style={{ color: tk.t2 }}>
                   {src.sub}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -209,7 +211,7 @@ export default function DataFlow() {
 
         {/* Processing Pipeline */}
         <div className="relative z-10">
-          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: '#3A3A5A', letterSpacing: '0.12em' }}>
+          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t3, letterSpacing: '0.12em' }}>
             RATIONALIZATION & CONTEXTUALIZATION PIPELINE
           </p>
           <div className="flex items-stretch gap-0">
@@ -221,8 +223,8 @@ export default function DataFlow() {
                   onClick={() => setHighlightStep(highlightStep === i ? null : i)}
                   className="flex-1 rounded-xl p-4 flex flex-col items-center gap-2 transition-all"
                   style={{
-                    background: highlightStep === i ? `${step.color}18` : '#0F0F1C',
-                    border: `1px solid ${highlightStep === i ? step.color : '#2A2A40'}`,
+                    background: highlightStep === i ? `${step.color}18` : tk.cardDark,
+                    border: `1px solid ${highlightStep === i ? step.color : tk.borderMed}`,
                     boxShadow: highlightStep === i ? `0 0 20px ${step.color}28` : 'none',
                     minHeight: 120,
                   }}
@@ -231,11 +233,11 @@ export default function DataFlow() {
                   <span className="text-xs font-bold" style={{ color: step.color }}>
                     STEP {i + 1}
                   </span>
-                  <span className="text-sm font-bold" style={{ color: '#FFFFFF' }}>
+                  <span className="text-sm font-bold" style={{ color: tk.t1 }}>
                     {step.label}
                   </span>
                   {highlightStep === i && (
-                    <span className="text-xs text-center leading-tight mt-1" style={{ color: '#8888AA' }}>
+                    <span className="text-xs text-center leading-tight mt-1" style={{ color: tk.t2 }}>
                       {step.desc}
                     </span>
                   )}
@@ -272,8 +274,8 @@ export default function DataFlow() {
               </svg>
             </div>
             <div>
-              <div className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Spyglass Unified Data Layer</div>
-              <div className="text-xs" style={{ color: '#5A5A7A' }}>All sources normalized · Account graph resolved · AI-ready</div>
+              <div className="text-sm font-bold" style={{ color: tk.t1 }}>Spyglass Unified Data Layer</div>
+              <div className="text-xs" style={{ color: tk.t2 }}>All sources normalized · Account graph resolved · AI-ready</div>
             </div>
             <div className="flex items-center gap-2 ml-4">
               <span className="w-2 h-2 rounded-full" style={{ background: '#70DA25', boxShadow: '0 0 8px #70DA25' }} />
@@ -285,11 +287,11 @@ export default function DataFlow() {
 
         {/* Output Modules */}
         <div className="relative z-10">
-          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: '#3A3A5A', letterSpacing: '0.12em' }}>
+          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t3, letterSpacing: '0.12em' }}>
             SPYGLASS DASHBOARD MODULES
           </p>
           <div className="grid grid-cols-6 gap-3">
-            {outputModules.map((mod, i) => (
+            {outputModules.map((mod) => (
               <div
                 key={mod.label}
                 className="rounded-xl p-3 flex flex-col items-center gap-2 text-center"
@@ -311,16 +313,16 @@ export default function DataFlow() {
       {/* Source Detail Table */}
       <div
         className="rounded-xl overflow-hidden"
-        style={{ border: '1px solid #2A2A40' }}
+        style={{ border: `1px solid ${tk.border}` }}
       >
-        <div className="px-5 py-3" style={{ background: '#0F0F1C', borderBottom: '1px solid #2A2A40' }}>
-          <span className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Source Connection Details</span>
+        <div className="px-5 py-3" style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.border}` }}>
+          <span className="text-sm font-bold" style={{ color: tk.t1 }}>Source Connection Details</span>
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr style={{ background: '#0F0F1C', borderBottom: '1px solid #1E1E32' }}>
+            <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.divider}` }}>
               {['Source', 'Type', 'Records Synced', 'Status', 'Last Sync', 'Latency', 'Data Quality'].map((h) => (
-                <th key={h} className="px-5 py-3 text-left text-xs font-semibold" style={{ color: '#3A3A5A', letterSpacing: '0.06em' }}>
+                <th key={h} className="px-5 py-3 text-left text-xs font-semibold" style={{ color: tk.t3, letterSpacing: '0.06em' }}>
                   {h}
                 </th>
               ))}
@@ -335,11 +337,11 @@ export default function DataFlow() {
               { ...sources[4], type: 'Email · Nurture · Lead Scoring', latency: '1.4s', quality: '99.0%', lastSync: '3 min ago' },
               { ...sources[5], type: 'GA4 · Pixel Events · Session Data', latency: '0.6s', quality: '98.9%', lastSync: '1 min ago' },
             ].map((src, i) => (
-              <tr key={src.id} style={{ background: i % 2 === 0 ? '#13131F' : '#0F0F1C', borderBottom: '1px solid #1E1E32' }}>
-                <td className="px-5 py-3 font-semibold" style={{ color: '#FFFFFF' }}>
+              <tr key={src.id} style={{ background: i % 2 === 0 ? tk.card : tk.cardDark, borderBottom: `1px solid ${tk.divider}` }}>
+                <td className="px-5 py-3 font-semibold" style={{ color: tk.t1 }}>
                   <span className="mr-2 inline-flex items-center"><SrcIcon id={src.id} color={src.color} /></span>{src.label}
                 </td>
-                <td className="px-5 py-3 text-xs" style={{ color: '#5A5A7A' }}>{src.type}</td>
+                <td className="px-5 py-3 text-xs" style={{ color: tk.t2 }}>{src.type}</td>
                 <td className="px-5 py-3 font-bold text-xs" style={{ color: src.color }}>{src.records}</td>
                 <td className="px-5 py-3">
                   <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: '#70DA25' }}>
@@ -347,8 +349,8 @@ export default function DataFlow() {
                     {src.status}
                   </span>
                 </td>
-                <td className="px-5 py-3 text-xs" style={{ color: '#8888AA' }}>{src.lastSync}</td>
-                <td className="px-5 py-3 text-xs" style={{ color: '#8888AA' }}>{src.latency}</td>
+                <td className="px-5 py-3 text-xs" style={{ color: tk.t2 }}>{src.lastSync}</td>
+                <td className="px-5 py-3 text-xs" style={{ color: tk.t2 }}>{src.latency}</td>
                 <td className="px-5 py-3 text-xs font-semibold" style={{ color: '#70DA25' }}>{src.quality}</td>
               </tr>
             ))}

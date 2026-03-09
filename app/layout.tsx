@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/app/context/ThemeContext";
+import { DateFilterProvider } from "@/app/context/DateFilterContext";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -23,7 +24,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={archivo.variable}>
       <body className={`${archivo.className} antialiased`}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <DateFilterProvider>
+            {children}
+          </DateFilterProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

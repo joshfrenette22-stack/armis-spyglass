@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Module } from '@/app/types';
-import { useTheme } from '@/app/context/ThemeContext';
+import { useTokens } from '@/app/context/useTokens';
 import Sidebar from '@/app/components/Sidebar';
 import TopBar from '@/app/components/TopBar';
 import Chatbot from '@/app/components/Chatbot';
@@ -14,6 +14,7 @@ import Attribution from '@/app/components/modules/Attribution';
 import RecommendedActions from '@/app/components/modules/RecommendedActions';
 import PaidMedia from '@/app/components/modules/PaidMedia';
 import DataFlow from '@/app/components/modules/DataFlow';
+import ReportBuilder from '@/app/components/modules/ReportBuilder';
 import WelcomeScreen from '@/app/components/WelcomeScreen';
 
 export default function Home() {
@@ -21,14 +22,12 @@ export default function Home() {
   const [chatOpen, setChatOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
   const [hasTheme, setHasTheme] = useState(false);
-  const { theme } = useTheme();
+  const tk = useTokens();
 
   useEffect(() => {
     const saved = localStorage.getItem('armis-theme');
     setHasTheme(!!saved);
   }, []);
-
-  const pageBg = theme === 'light' ? '#F5F5FA' : '#09090F';
 
   return (
     <>
@@ -40,7 +39,7 @@ export default function Home() {
       )}
       <div
         className="flex h-screen overflow-hidden"
-        style={{ background: pageBg, transition: 'background 0.3s ease' }}
+        style={{ background: tk.isLight ? '#F5F5FA' : '#09090F', transition: 'background 0.25s ease' }}
       >
         <Sidebar
           activeModule={activeModule}
@@ -62,6 +61,7 @@ export default function Home() {
               {activeModule === 'recommended' && <RecommendedActions />}
               {activeModule === 'media'       && <PaidMedia />}
               {activeModule === 'data'        && <DataFlow />}
+              {activeModule === 'report'      && <ReportBuilder />}
             </div>
           </main>
         </div>
