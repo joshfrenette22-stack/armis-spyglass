@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { useTokens } from '@/app/context/useTokens';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -72,23 +73,23 @@ const SUGGESTED_QUESTIONS = [
   "What are my top priorities today?",
 ];
 
-function renderContent(text: string) {
+function renderContent(text: string, t1: string, t2: string) {
   const lines = text.split('\n');
   return lines.map((line, i) => {
-    const bold = line.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#FFFFFF">$1</strong>');
+    const bold = line.replace(/\*\*(.*?)\*\*/g, `<strong style="color:${t1}">$1</strong>`);
     if (line.startsWith('•') || line.startsWith('-')) {
       return (
-        <div key={i} className="flex gap-2" style={{ color: '#8888AA' }}>
+        <div key={i} className="flex gap-2" style={{ color: t2 }}>
           <span style={{ color: '#4E1683', flexShrink: 0 }}>•</span>
           <span dangerouslySetInnerHTML={{ __html: bold.replace(/^[•\-]\s*/, '') }} />
         </div>
       );
     }
     if (line.startsWith('#')) {
-      return <div key={i} className="font-bold text-xs mt-1" style={{ color: '#FFFFFF' }} dangerouslySetInnerHTML={{ __html: bold.replace(/^#+\s*/, '') }} />;
+      return <div key={i} className="font-bold text-xs mt-1" style={{ color: t1 }} dangerouslySetInnerHTML={{ __html: bold.replace(/^#+\s*/, '') }} />;
     }
     if (line.trim() === '') return <div key={i} style={{ height: 6 }} />;
-    return <div key={i} dangerouslySetInnerHTML={{ __html: bold }} style={{ color: '#8888AA' }} />;
+    return <div key={i} dangerouslySetInnerHTML={{ __html: bold }} style={{ color: t2 }} />;
   });
 }
 
@@ -98,6 +99,7 @@ interface ChatbotProps {
 }
 
 export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
+  const tk = useTokens();
   const setOpen = onOpenChange;
   const [messages, setMessages] = useState<Message[]>(STARTER_MESSAGES);
   const [input, setInput] = useState('');
@@ -135,15 +137,20 @@ export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
             right: 24,
             width: 400,
             height: 580,
-            background: '#13131F',
-            border: '1px solid #2A2A40',
+            background: tk.card,
+            border: `1px solid ${tk.border}`,
             zIndex: 9999,
           }}
         >
           {/* Header */}
           <div
             className="flex items-center gap-3 px-4 py-3 flex-shrink-0"
-            style={{ background: 'linear-gradient(135deg, #1A0835 0%, #13131F 100%)', borderBottom: '1px solid #2A2A40' }}
+            style={{
+              background: tk.isLight
+                ? 'linear-gradient(135deg, #f0e8ff 0%, #ffffff 100%)'
+                : 'linear-gradient(135deg, #1A0835 0%, #13131F 100%)',
+              borderBottom: `1px solid ${tk.border}`,
+            }}
           >
             <div
               className="flex items-center justify-center rounded-lg flex-shrink-0"
@@ -154,7 +161,7 @@ export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
               </svg>
             </div>
             <div className="flex-1">
-              <div className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Gemini</div>
+              <div className="text-sm font-bold" style={{ color: tk.t1 }}>Gemini</div>
               <div className="flex items-center gap-1 text-xs" style={{ color: '#70DA25' }}>
                 <span className="inline-block rounded-full flex-shrink-0" style={{ width: 7, height: 7, background: '#70DA25' }} />
                 Online · GTM Intelligence
@@ -163,9 +170,9 @@ export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
             <button
               onClick={() => setOpen(false)}
               className="w-6 h-6 flex items-center justify-center rounded-lg"
-              style={{ background: '#1A1A2E' }}
+              style={{ background: tk.cardDark }}
             >
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5A5A7A" strokeWidth="2.5" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={tk.t3} strokeWidth="2.5" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
             </button>
           </div>
 
@@ -187,14 +194,14 @@ export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
                   className="rounded-xl px-3 py-2.5 text-xs flex flex-col gap-0.5"
                   style={{
                     maxWidth: '80%',
-                    background: msg.role === 'user' ? 'rgba(78,22,131,0.45)' : '#0F0F1C',
-                    border: msg.role === 'user' ? '1px solid rgba(123,19,232,0.4)' : '1px solid #1E1E32',
-                    color: msg.role === 'user' ? '#FFFFFF' : '#8888AA',
+                    background: msg.role === 'user' ? 'rgba(78,22,131,0.45)' : tk.cardDark,
+                    border: msg.role === 'user' ? '1px solid rgba(123,19,232,0.4)' : `1px solid ${tk.dividerMed}`,
+                    color: msg.role === 'user' ? '#FFFFFF' : tk.t2,
                     lineHeight: 1.5,
                   }}
                 >
-                  {msg.role === 'assistant' ? renderContent(msg.content) : msg.content}
-                  <span className="text-right text-xs mt-1" style={{ color: '#2A2A44', fontSize: 10 }}>
+                  {msg.role === 'assistant' ? renderContent(msg.content, tk.t1, tk.t2) : msg.content}
+                  <span className="text-right text-xs mt-1" style={{ color: tk.t4, fontSize: 10 }}>
                     {msg.timestamp}
                   </span>
                 </div>
@@ -212,7 +219,7 @@ export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
                 </div>
                 <div
                   className="rounded-xl px-4 py-3 flex items-center gap-1.5"
-                  style={{ background: '#0F0F1C', border: '1px solid #1E1E32' }}
+                  style={{ background: tk.cardDark, border: `1px solid ${tk.dividerMed}` }}
                 >
                   {[0, 1, 2].map((j) => (
                     <span
@@ -249,7 +256,7 @@ export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
           {/* Input */}
           <div
             className="flex items-center gap-2 px-3 py-3 flex-shrink-0"
-            style={{ borderTop: '1px solid #1E1E32' }}
+            style={{ borderTop: `1px solid ${tk.dividerMed}` }}
           >
             <input
               value={input}
@@ -258,9 +265,9 @@ export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
               placeholder="Ask about pipeline, accounts, campaigns..."
               className="flex-1 text-xs px-3 py-2 rounded-lg outline-none"
               style={{
-                background: '#0F0F1C',
-                border: '1px solid #2A2A40',
-                color: '#FFFFFF',
+                background: tk.inputBg,
+                border: `1px solid ${tk.border}`,
+                color: tk.t1,
               }}
             />
             <button
@@ -284,17 +291,17 @@ export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
         style={{
           bottom: 24,
           right: 24,
-          background: open ? '#13131F' : 'linear-gradient(135deg, #531C98 0%, #2ABAFF 100%)',
-          border: open ? '1px solid #2A2A40' : 'none',
+          background: open ? tk.card : 'linear-gradient(135deg, #531C98 0%, #2ABAFF 100%)',
+          border: open ? `1px solid ${tk.border}` : 'none',
           zIndex: 9999,
         }}
       >
         {open ? (
           <>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A5A7A" strokeWidth="2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={tk.t3} strokeWidth="2">
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
-            <span className="text-xs font-semibold" style={{ color: '#5A5A7A' }}>Close</span>
+            <span className="text-xs font-semibold" style={{ color: tk.t3 }}>Close</span>
           </>
         ) : (
           <>
