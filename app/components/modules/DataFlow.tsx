@@ -127,7 +127,7 @@ export default function DataFlow() {
       >
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 text-sm font-bold" style={{ color: '#70DA25' }}><span className="inline-block rounded-full" style={{ width: 7, height: 7, background: '#70DA25' }} /> LIVE</span>
-          <span className="text-xs" style={{ color: tk.t3 }}>Pipeline running</span>
+          <span className="text-xs" style={{ color: tk.t4 }}>Pipeline running</span>
         </div>
         {[
           { label: 'Total Records', value: '757K' },
@@ -138,7 +138,7 @@ export default function DataFlow() {
         ].map((s) => (
           <div key={s.label} className="flex flex-col">
             <span className="text-sm font-bold" style={{ color: tk.t1 }}>{s.value}</span>
-            <span className="text-xs" style={{ color: tk.t3 }}>{s.label}</span>
+            <span className="text-xs" style={{ color: tk.t4 }}>{s.label}</span>
           </div>
         ))}
       </div>
@@ -161,7 +161,7 @@ export default function DataFlow() {
 
         {/* Sources Row */}
         <div className="relative z-10">
-          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t3, letterSpacing: '0.12em' }}>
+          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t4, letterSpacing: '0.12em' }}>
             DATA SOURCES
           </p>
           <div className="grid grid-cols-6 gap-3">
@@ -180,7 +180,7 @@ export default function DataFlow() {
                 <span className="text-xs font-bold text-center leading-tight" style={{ color: tk.t1 }}>
                   {src.label}
                 </span>
-                <span className="text-xs text-center leading-tight" style={{ color: tk.t2 }}>
+                <span className="text-xs text-center leading-tight" style={{ color: tk.t3 }}>
                   {src.sub}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -211,7 +211,7 @@ export default function DataFlow() {
 
         {/* Processing Pipeline */}
         <div className="relative z-10">
-          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t3, letterSpacing: '0.12em' }}>
+          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t4, letterSpacing: '0.12em' }}>
             RATIONALIZATION & CONTEXTUALIZATION PIPELINE
           </p>
           <div className="flex items-stretch gap-0">
@@ -275,7 +275,7 @@ export default function DataFlow() {
             </div>
             <div>
               <div className="text-sm font-bold" style={{ color: tk.t1 }}>Spyglass Unified Data Layer</div>
-              <div className="text-xs" style={{ color: tk.t2 }}>All sources normalized · Account graph resolved · AI-ready</div>
+              <div className="text-xs" style={{ color: tk.t3 }}>All sources normalized · Account graph resolved · AI-ready</div>
             </div>
             <div className="flex items-center gap-2 ml-4">
               <span className="w-2 h-2 rounded-full" style={{ background: '#70DA25', boxShadow: '0 0 8px #70DA25' }} />
@@ -287,7 +287,7 @@ export default function DataFlow() {
 
         {/* Output Modules */}
         <div className="relative z-10">
-          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t3, letterSpacing: '0.12em' }}>
+          <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t4, letterSpacing: '0.12em' }}>
             SPYGLASS DASHBOARD MODULES
           </p>
           <div className="grid grid-cols-6 gap-3">
