@@ -122,7 +122,7 @@ export default function DataFlow() {
 
       {/* Live Status Bar */}
       <div
-        className="rounded-xl p-4 flex items-center gap-6"
+        className="rounded-xl p-4 flex items-center gap-6 flex-wrap"
         style={{ background: tk.card, border: `1px solid ${tk.border}` }}
       >
         <div className="flex items-center gap-2">
@@ -164,7 +164,7 @@ export default function DataFlow() {
           <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t4, letterSpacing: '0.12em' }}>
             DATA SOURCES
           </p>
-          <div className="grid grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {sources.map((src) => (
               <button
                 key={src.id}
@@ -214,7 +214,7 @@ export default function DataFlow() {
           <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t4, letterSpacing: '0.12em' }}>
             RATIONALIZATION & CONTEXTUALIZATION PIPELINE
           </p>
-          <div className="flex items-stretch gap-0">
+          <div className="flex items-stretch gap-0" style={{ overflowX: 'auto' }}>
             {processingSteps.map((step, i) => (
               <div key={step.id} className="flex items-center flex-1">
                 <button
@@ -290,7 +290,7 @@ export default function DataFlow() {
           <p className="text-xs font-bold tracking-wider mb-4 text-center" style={{ color: tk.t4, letterSpacing: '0.12em' }}>
             SPYGLASS DASHBOARD MODULES
           </p>
-          <div className="grid grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {outputModules.map((mod) => (
               <div
                 key={mod.label}
@@ -318,6 +318,7 @@ export default function DataFlow() {
         <div className="px-5 py-3" style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.border}` }}>
           <span className="text-sm font-bold" style={{ color: tk.t1 }}>Source Connection Details</span>
         </div>
+        <div style={{ overflowX: 'auto' }}>
         <table className="w-full text-sm">
           <thead>
             <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.divider}` }}>
@@ -356,6 +357,7 @@ export default function DataFlow() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <style>{`

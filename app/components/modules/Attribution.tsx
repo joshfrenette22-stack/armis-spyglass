@@ -473,7 +473,7 @@ export default function Attribution() {
       </div>
 
       {/* KPI Row */}
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {[
           { label: 'Attributed Revenue',    value: '$68.9M',  color: '#70DA25',  sub: 'Closed Won FY2024' },
           { label: 'Influenced Pipeline',   value: '$312M',   color: '#2ABAFF',  sub: 'Marketing touched' },
@@ -494,7 +494,7 @@ export default function Attribution() {
         <p className="text-xs font-bold tracking-wider" style={{ color: tk.t4, letterSpacing: '0.1em' }}>
           ATTRIBUTION MODEL
         </p>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {MODELS.slice(0, 4).map((m) => (
             <button
               key={m.id}
@@ -511,7 +511,7 @@ export default function Attribution() {
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {MODELS.slice(4).map((m) => (
             <button
               key={m.id}
@@ -542,7 +542,7 @@ export default function Attribution() {
       </div>
 
       {/* Sub-tabs */}
-      <div className="flex gap-1 p-1 rounded-xl" style={{ background: tk.tabBg, border: `1px solid ${tk.tabBdr}` }}>
+      <div className="flex gap-1 p-1 rounded-xl" style={{ background: tk.tabBg, border: `1px solid ${tk.tabBdr}`, overflowX: 'auto' }}>
         {subTabs.map((t) => (
           <button
             key={t.id}
@@ -607,6 +607,7 @@ export default function Attribution() {
 
           {/* Table */}
           <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.borderMed}` }}>
+            <div style={{ overflowX: 'auto' }}>
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.borderMed}` }}>
@@ -642,6 +643,7 @@ export default function Attribution() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}
@@ -698,7 +700,7 @@ export default function Attribution() {
                     </span>
                   </div>
                 </div>
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div>
                     <div className="text-xs" style={{ color: tk.t4 }}>Win Rate</div>
                     <div className="text-lg font-bold" style={{ color: jp.winRate >= 45 ? '#70DA25' : jp.winRate >= 35 ? '#ED8905' : '#EF2146' }}>{jp.winRate}%</div>
@@ -965,10 +967,11 @@ export default function Attribution() {
 
           {/* Insight table */}
           <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.borderMed}` }}>
-            <div className="px-5 py-3 flex items-center gap-3" style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.borderMed}` }}>
+            <div className="px-5 py-3 flex items-center gap-3 flex-wrap" style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.borderMed}` }}>
               <span className="text-sm font-bold" style={{ color: tk.t1 }}>Model Variance Analysis</span>
               <span className="text-xs" style={{ color: tk.t4 }}>Channels that swing most across models signal measurement risk</span>
             </div>
+            <div style={{ overflowX: 'auto' }}>
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.dividerMed}` }}>
@@ -1016,6 +1019,7 @@ export default function Attribution() {
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}

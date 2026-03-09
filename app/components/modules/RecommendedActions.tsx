@@ -177,9 +177,9 @@ export default function RecommendedActions() {
   return (
     <div className="flex flex-col gap-8">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between wrap-mobile">
         <div>
-          <div className="flex items-center gap-3 mb-1">
+          <div className="flex items-center gap-3 mb-1 flex-wrap">
             <h1 className="text-2xl font-bold" style={{ color: tk.t1 }}>
               AI Recommended Actions
             </h1>
@@ -196,14 +196,14 @@ export default function RecommendedActions() {
         </div>
         <div
           className="px-3 py-2 rounded-lg text-xs"
-          style={{ background: tk.card, border: `1px solid ${tk.border}`, color: tk.t3 }}
+          style={{ background: tk.card, border: `1px solid ${tk.border}`, color: tk.t3, flexShrink: 0 }}
         >
           Last updated: 9:14 AM today
         </div>
       </div>
 
       {/* KPI Metrics Row */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {kpiMetrics.map((m) => (
           <div
             key={m.label}
@@ -323,7 +323,7 @@ export default function RecommendedActions() {
             Synthesized from SFDC · 6sense · Gong · Platform Telemetry
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {aiInsights
             .filter((i) => !dismissedInsights.includes(i.id))
             .map((insight) => (
@@ -392,12 +392,12 @@ export default function RecommendedActions() {
         </div>
         <div
           className="rounded-xl overflow-hidden"
-          style={{ border: `1px solid ${tk.border}` }}
+          style={{ border: `1px solid ${tk.border}`, overflowX: 'auto' }}
         >
           {nextSteps.map((step, i) => (
             <div
               key={step.priority}
-              className="flex items-center gap-4 px-5 py-3.5"
+              className="flex items-center gap-4 px-5 py-3.5 flex-wrap"
               style={{
                 background: i % 2 === 0 ? tk.card : tk.cardDark,
                 borderBottom: i < nextSteps.length - 1 ? `1px solid ${tk.divider}` : 'none',

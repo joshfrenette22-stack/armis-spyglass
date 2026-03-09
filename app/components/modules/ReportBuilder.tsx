@@ -78,7 +78,7 @@ function ReportModal({ config, onClose, onRefine }: {
         boxShadow: '0 24px 64px rgba(0,0,0,0.3)',
       }}>
         {/* Header */}
-        <div style={{ padding: '20px 28px', borderBottom: `1px solid ${tk.divider}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ padding: '20px 28px', borderBottom: `1px solid ${tk.divider}`, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <div style={{ fontSize: 11, color: tk.t3, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Generated Report</div>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: tk.t1, margin: 0 }}>GTM Intelligence Report — {regionLabel}</h2>
@@ -106,7 +106,7 @@ function ReportModal({ config, onClose, onRefine }: {
         </div>
 
         {/* KPI summary */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, borderBottom: `1px solid ${tk.divider}`, background: tk.divider }}>
+        <div className="grid-3col" style={{ gap: 1, borderBottom: `1px solid ${tk.divider}`, background: tk.divider }}>
           {[
             { label: 'Total Pipeline', value: `$${totalPipeline.toFixed(1)}M`, sub: `${rows.length} accounts` },
             { label: 'Accounts Won', value: rows.filter(r => r.stage === 'Closed Won').length.toString(), sub: 'in selected range' },

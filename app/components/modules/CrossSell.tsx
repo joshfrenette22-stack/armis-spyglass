@@ -147,7 +147,7 @@ export default function CrossSell() {
       </div>
 
       {/* Sub-tabs */}
-      <div className="flex gap-1 p-1 rounded-xl" style={{ background: tk.cardDark, border: `1px solid ${tk.dividerMed}` }}>
+      <div className="flex gap-1 p-1 rounded-xl" style={{ background: tk.cardDark, border: `1px solid ${tk.dividerMed}`, overflowX: 'auto' }}>
         {subTabs.map((tab) => (
           <button
             key={tab.id}
@@ -166,6 +166,7 @@ export default function CrossSell() {
       {/* Top Ops > $1M */}
       {activeTab === 'topops' && (
         <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.border}` }}>
+          <div style={{ overflowX: 'auto' }}>
           <table className="w-full text-sm">
             <thead>
               <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.border}` }}>
@@ -207,6 +208,7 @@ export default function CrossSell() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -221,6 +223,7 @@ export default function CrossSell() {
             5 accounts have gone dark — representing $7.4M in pipeline at risk. AI recommends immediate re-engagement.
           </div>
           <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.border}` }}>
+            <div style={{ overflowX: 'auto' }}>
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.border}` }}>
@@ -258,6 +261,7 @@ export default function CrossSell() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}
@@ -283,6 +287,7 @@ export default function CrossSell() {
             ))}
           </div>
           <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.border}` }}>
+            <div style={{ overflowX: 'auto' }}>
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.border}` }}>
@@ -313,6 +318,7 @@ export default function CrossSell() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}
@@ -321,6 +327,7 @@ export default function CrossSell() {
       {activeTab === 'installbase' && (
         <div className="flex flex-col gap-4">
           <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.border}` }}>
+            <div style={{ overflowX: 'auto' }}>
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.border}` }}>
@@ -358,6 +365,7 @@ export default function CrossSell() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}
@@ -375,6 +383,7 @@ export default function CrossSell() {
             </div>
           </div>
           <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${tk.border}` }}>
+            <div style={{ overflowX: 'auto' }}>
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.border}` }}>
@@ -417,6 +426,7 @@ export default function CrossSell() {
                 })}
               </tbody>
             </table>
+            </div>
           </div>
           <div
             className="rounded-xl p-4"

@@ -96,7 +96,7 @@ export default function PaidMedia() {
         </div>
 
         {/* Channel preview cards */}
-        <div className="grid grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {channels.map((ch) => (
             <div
               key={ch.name}
@@ -164,7 +164,7 @@ export default function PaidMedia() {
         </div>
 
         {/* Planned features */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             {
               icon: (
