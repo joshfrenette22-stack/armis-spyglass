@@ -89,10 +89,19 @@ interface SidebarProps {
   activeModule: Module;
   onModuleChange: (module: Module) => void;
   onOpenChat: () => void;
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
-export default function Sidebar({ activeModule, onModuleChange, onOpenChat }: SidebarProps) {
+export default function Sidebar({ activeModule, onModuleChange, onOpenChat, mobileOpen = false, onMobileClose }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth <= 768);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
   const [tooltip, setTooltip] = useState<{ label: string; y: number } | null>(null);
   const { theme, setTheme } = useTheme();
   const isLight = theme === 'light';
@@ -125,7 +134,21 @@ export default function Sidebar({ activeModule, onModuleChange, onOpenChat }: Si
 
   return (
     <>
+      {/* Mobile backdrop */}
+      {isMobile && mobileOpen && (
+        <div
+          className="mobile-overlay"
+          onClick={onMobileClose}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.5)',
+            zIndex: 99,
+          }}
+        />
+      )}
       <aside
+        className={isMobile ? (mobileOpen ? 'sidebar-mobile-open sidebar-transition' : 'sidebar-mobile-hidden sidebar-transition') : 'sidebar-transition'}
         style={{
           width: w,
           minWidth: w,
@@ -134,7 +157,6 @@ export default function Sidebar({ activeModule, onModuleChange, onOpenChat }: Si
           borderRight: `1px solid ${border}`,
           display: 'flex',
           flexDirection: 'column',
-          transition: 'width 0.2s ease, min-width 0.2s ease',
           overflow: 'visible',
           position: 'relative',
           flexShrink: 0,
@@ -212,7 +234,7 @@ export default function Sidebar({ activeModule, onModuleChange, onOpenChat }: Si
               <button
                 key={m.id}
                 className="sb-btn"
-                onClick={() => onModuleChange(m.id)}
+                onClick={() => { onModuleChange(m.id); if (isMobile && onMobileClose) onMobileClose(); }}
                 onMouseEnter={collapsed ? (e) => {
                   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
                   setTooltip({ label: m.label, y: rect.top + rect.height / 2 });

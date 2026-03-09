@@ -20,6 +20,7 @@ import WelcomeScreen from '@/app/components/WelcomeScreen';
 export default function Home() {
   const [activeModule, setActiveModule] = useState<Module>('dashboard');
   const [chatOpen, setChatOpen] = useState(false);
+  const [sidebarMobileOpen, setSidebarMobileOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
   const [hasTheme, setHasTheme] = useState(false);
   const tk = useTokens();
@@ -45,14 +46,16 @@ export default function Home() {
           activeModule={activeModule}
           onModuleChange={setActiveModule}
           onOpenChat={() => setChatOpen(true)}
+          mobileOpen={sidebarMobileOpen}
+          onMobileClose={() => setSidebarMobileOpen(false)}
         />
 
         {/* Main column: TopBar + scrollable content */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <TopBar activeModule={activeModule} />
+        <div className="main-content-mobile" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <TopBar activeModule={activeModule} onOpenSidebar={() => setSidebarMobileOpen(true)} />
 
           <main style={{ flex: 1, overflowY: 'auto' }}>
-            <div style={{ padding: '28px 32px', maxWidth: 1280, margin: '0 auto' }}>
+            <div className="content-padding" style={{ padding: '28px 32px', maxWidth: 1280, margin: '0 auto' }}>
               {activeModule === 'dashboard'   && <Dashboard onNavigate={setActiveModule} />}
               {activeModule === 'goals'       && <GoalsAttainment />}
               {activeModule === 'bowtie'      && <BowtieFunnel />}

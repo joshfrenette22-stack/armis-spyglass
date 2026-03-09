@@ -65,7 +65,7 @@ function CustomRange({ onApply, tk }: { onApply: (from: Date, to: Date) => void;
   );
 }
 
-export default function TopBar({ activeModule }: { activeModule: Module }) {
+export default function TopBar({ activeModule, onOpenSidebar }: { activeModule: Module; onOpenSidebar?: () => void }) {
   const tk = useTokens();
   const { range, setPreset, setCustomRange } = useDateFilter();
   const [open, setOpen] = useState(false);
@@ -87,6 +87,7 @@ export default function TopBar({ activeModule }: { activeModule: Module }) {
 
   return (
     <div
+      className="topbar-padding"
       style={{
         height: 56,
         background: bg,
@@ -101,9 +102,33 @@ export default function TopBar({ activeModule }: { activeModule: Module }) {
         zIndex: 50,
       }}
     >
-      <h1 style={{ fontSize: 16, fontWeight: 600, color: tk.t1, margin: 0, letterSpacing: '-0.01em' }}>
-        {moduleInfo[activeModule]}
-      </h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <button
+          onClick={onOpenSidebar}
+          className="mobile-hamburger"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 36,
+            height: 36,
+            borderRadius: 8,
+            border: `1px solid ${tk.border}`,
+            background: 'transparent',
+            cursor: 'pointer',
+            flexShrink: 0,
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={tk.t2} strokeWidth="2" strokeLinecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <h1 style={{ fontSize: 16, fontWeight: 600, color: tk.t1, margin: 0, letterSpacing: '-0.01em' }}>
+          {moduleInfo[activeModule]}
+        </h1>
+      </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {/* Date range picker */}

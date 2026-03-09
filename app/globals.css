@@ -127,3 +127,54 @@ body {
 button { font-family: inherit; }
 button:focus { outline: none; }
 button:focus-visible { outline: 2px solid rgba(42,186,255,0.5); outline-offset: 2px; }
+
+/* ── Mobile responsive layout ── */
+@media (max-width: 768px) {
+  /* Sidebar becomes off-canvas overlay on mobile */
+  .sidebar-mobile-hidden {
+    transform: translateX(-100%);
+    position: fixed !important;
+    z-index: 100 !important;
+    height: 100vh !important;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+  }
+  .sidebar-mobile-open {
+    transform: translateX(0);
+    position: fixed !important;
+    z-index: 100 !important;
+    height: 100vh !important;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+  }
+  .main-content-mobile {
+    margin-left: 0 !important;
+  }
+  .topbar-padding {
+    padding: 0 16px !important;
+  }
+  .content-padding {
+    padding: 16px !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-hamburger { display: none !important; }
+  .mobile-overlay { display: none !important; }
+}
+
+/* ── Sidebar transition for mobile ── */
+.sidebar-transition {
+  transition: transform 0.25s ease, width 0.2s ease, min-width 0.2s ease;
+}
+
+/* ── Module grid responsive ── */
+@media (max-width: 900px) {
+  .module-grid-2col {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
