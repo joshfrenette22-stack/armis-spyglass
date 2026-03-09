@@ -6,13 +6,39 @@ interface DashboardProps {
   onNavigate: (module: Module) => void;
 }
 
+function AlertTypeIcon({ type, color }: { type: string; color: string }) {
+  if (type === 'SURGE')
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      </svg>
+    );
+  if (type === 'CLOSED WON')
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round">
+        <circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" fill={color} stroke="none" />
+      </svg>
+    );
+  if (type === 'RE-ENGAGE')
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+    );
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M11 5L6 9H2v6h4l5 4V5z" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+    </svg>
+  );
+}
+
 const surgeAlerts = [
   {
     type: 'SURGE',
     color: '#ED8905',
     bg: 'rgba(237,137,5,0.1)',
     border: 'rgba(237,137,5,0.25)',
-    icon: '⚡',
     account: 'Lockheed Martin',
     industry: 'Aerospace & Defense',
     detail: '847% intent spike on "OT Security" via 6sense — 4 contacts engaged this week',
@@ -26,7 +52,6 @@ const surgeAlerts = [
     color: '#70DA25',
     bg: 'rgba(112,218,37,0.08)',
     border: 'rgba(112,218,37,0.22)',
-    icon: '🎯',
     account: 'JPMorgan Chase',
     industry: 'Financial Services',
     detail: '$2.4M ARR closed · 3-year enterprise contract · Signed by Sarah Chen',
@@ -40,7 +65,6 @@ const surgeAlerts = [
     color: '#EF2146',
     bg: 'rgba(239,33,70,0.08)',
     border: 'rgba(239,33,70,0.22)',
-    icon: '⚠️',
     account: 'Raytheon Technologies',
     industry: 'Defense Manufacturing',
     detail: 'Gone dark 67 days on $2.1M opp — now showing high intent signal again',
@@ -54,7 +78,6 @@ const surgeAlerts = [
     color: '#2ABAFF',
     bg: 'rgba(42,186,255,0.08)',
     border: 'rgba(42,186,255,0.22)',
-    icon: '📣',
     account: 'Boeing',
     industry: 'Aerospace & Defense',
     detail: '3 contacts from "Q1 Federal Defense Push" campaign converted to demo requests',
@@ -101,7 +124,7 @@ const moduleCards = [
       { label: 'Decision', value: '312', sub: 'accounts', trend: 'neutral' },
       { label: 'Closed Won', value: '234', sub: 'accounts', trend: 'up' },
     ],
-    alert: '⚡ 12 accounts in surge today',
+    alert: '12 accounts in surge today',
     alertColor: '#ED8905',
     accentColor: '#AA56FD',
   },
@@ -155,7 +178,7 @@ const moduleCards = [
       { label: 'Total Leads', value: '3,182', sub: 'generated', trend: 'up' },
       { label: '6sense Surge', value: '+31%', sub: 'above target', trend: 'up' },
     ],
-    alert: '⚡ 6sense SURGE — reallocate budget',
+    alert: '6sense SURGE — reallocate budget',
     alertColor: '#ED8905',
     accentColor: '#2ABAFF',
   },
@@ -195,7 +218,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs"
             style={{ background: '#13131F', border: '1px solid #2A2A40', color: '#5A5A7A' }}
           >
-            <span style={{ color: '#70DA25' }}>●</span> All systems operational
+            <span className="inline-block rounded-full" style={{ width: 7, height: 7, background: '#70DA25', flexShrink: 0 }} /> All systems operational
           </div>
         </div>
       </div>
@@ -204,7 +227,8 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-xs font-bold tracking-wider" style={{ color: '#ED8905' }}>
-            ⚡ SURGE ALERTS &amp; RECENT ACTIVITY
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ED8905" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline', marginRight: 6 }}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            SURGE ALERTS &amp; RECENT ACTIVITY
           </span>
           <span
             className="px-2 py-0.5 rounded-full text-xs font-bold"
@@ -241,7 +265,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
               </div>
               <div>
                 <div className="font-semibold text-sm" style={{ color: '#FFFFFF' }}>
-                  {alert.icon} {alert.account}
+                  <span className="inline-flex items-center gap-1.5"><AlertTypeIcon type={alert.type} color={alert.color} />{alert.account}</span>
                 </div>
                 <div className="text-xs mt-0.5" style={{ color: '#5A5A7A' }}>
                   {alert.industry}
