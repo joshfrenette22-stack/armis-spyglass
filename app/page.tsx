@@ -21,20 +21,27 @@ export default function Home() {
   const [activeModule, setActiveModule] = useState<Module>('dashboard');
   const [chatOpen, setChatOpen] = useState(false);
   const [sidebarMobileOpen, setSidebarMobileOpen] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
+  const [showWelcome, setShowWelcome] = useState(false);
   const [hasTheme, setHasTheme] = useState(false);
   const tk = useTokens();
 
   useEffect(() => {
-    const saved = localStorage.getItem('armis-theme');
-    setHasTheme(!!saved);
+    const savedTheme = localStorage.getItem('armis-theme');
+    const visited = localStorage.getItem('armis-visited');
+    setHasTheme(!!savedTheme);
+    if (!visited) {
+      setShowWelcome(true);
+    }
   }, []);
 
   return (
     <>
       {showWelcome && (
         <WelcomeScreen
-          onComplete={() => setShowWelcome(false)}
+          onComplete={() => {
+            setShowWelcome(false);
+            localStorage.setItem('armis-visited', '1');
+          }}
           hasTheme={hasTheme}
         />
       )}

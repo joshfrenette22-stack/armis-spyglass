@@ -170,36 +170,35 @@ export default function Sidebar({ activeModule, onModuleChange, onOpenChat, mobi
             display: 'flex',
             alignItems: 'center',
             justifyContent: collapsed ? 'center' : 'flex-start',
-            gap: 12,
+            gap: 10,
             borderBottom: `1px solid ${divider}`,
             flexShrink: 0,
           }}
         >
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 9,
-              background: 'linear-gradient(135deg, #4E1683 0%, #2ABAFF 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-              <circle cx="11" cy="11" r="7" stroke="white" strokeWidth="2.2" />
-              <path d="m21 21-4-4" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
-              <circle cx="11" cy="11" r="3" fill="rgba(255,255,255,0.3)" stroke="none" />
+          {/* Armis logo mark */}
+          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32 }}>
+            <svg width="26" height="24" viewBox="0 0 52 46" fill="none">
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M26 0L52 46H0L26 0ZM26 16L42 44H10L26 16Z"
+                fill={isLight ? '#3D1A78' : '#AA56FD'}
+              />
             </svg>
           </div>
           {!collapsed && (
             <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: text1, letterSpacing: '0.1em', lineHeight: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                <span style={{ fontSize: 14, fontWeight: 800, color: isLight ? '#3D1A78' : '#AA56FD', letterSpacing: '0.12em', lineHeight: 1 }}>
+                  ARMIS
+                </span>
+                <span style={{ fontSize: 7, fontWeight: 700, color: isLight ? '#3D1A78' : '#AA56FD', marginBottom: 3 }}>®</span>
+              </div>
+              <div style={{ fontSize: 10, fontWeight: 600, color: text1, letterSpacing: '0.1em', lineHeight: 1.2, marginTop: 2 }}>
                 SPYGLASS
               </div>
-              <div style={{ fontSize: 11, color: text3, marginTop: 2, letterSpacing: '0.04em' }}>
-                Armis GTM Intelligence
+              <div style={{ fontSize: 10, color: text3, letterSpacing: '0.03em', marginTop: 1 }}>
+                GTM Intelligence
               </div>
             </div>
           )}
