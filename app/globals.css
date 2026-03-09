@@ -19,16 +19,52 @@
   --font-sans: 'Archivo', Arial, sans-serif;
 }
 
+/* ── Theme tokens ── */
+:root {
+  --bg-page:        #0D0D17;
+  --bg-surface:     #13131F;
+  --bg-surface-2:   #1C1C2E;
+  --bg-sidebar:     linear-gradient(180deg, #130826 0%, #0D0D17 100%);
+  --bg-sidebar-btn: #0F0F1C;
+  --border-color:   #1E1E32;
+  --border-color-2: #2A2A40;
+  --text-primary:   #FFFFFF;
+  --text-secondary: #5A5A7A;
+  --text-muted:     #2A2A44;
+  --text-tag:       #2A2A3A;
+  --nav-active-bg:  rgba(78, 22, 131, 0.35);
+  --scrollbar-track:#0D0D17;
+  --scrollbar-thumb:#2A2A40;
+}
+
+[data-theme="light"] {
+  --bg-page:        #F4F4FA;
+  --bg-surface:     #FFFFFF;
+  --bg-surface-2:   #EAEAF4;
+  --bg-sidebar:     linear-gradient(180deg, #EDE8F8 0%, #F4F4FA 100%);
+  --bg-sidebar-btn: #FFFFFF;
+  --border-color:   #D4D4E8;
+  --border-color-2: #C8C8E0;
+  --text-primary:   #0D0D17;
+  --text-secondary: #6060A0;
+  --text-muted:     #9090B8;
+  --text-tag:       #8080A8;
+  --nav-active-bg:  rgba(78, 22, 131, 0.10);
+  --scrollbar-track:#EAEAF4;
+  --scrollbar-thumb:#C8C8E0;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
-  background: #0D0D17;
-  color: #FFFFFF;
+  background: var(--bg-page);
+  color: var(--text-primary);
   font-family: 'Archivo', Arial, Helvetica, sans-serif;
   margin: 0;
   padding: 0;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 ::-webkit-scrollbar {
@@ -36,10 +72,10 @@ body {
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #0D0D17;
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2A2A40;
+  background: var(--scrollbar-thumb);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
