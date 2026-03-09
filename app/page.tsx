@@ -1,28 +1,35 @@
 'use client';
 
 import { useState } from 'react';
+import { Module } from '@/app/types';
 import Sidebar from '@/app/components/Sidebar';
+import Chatbot from '@/app/components/Chatbot';
+import Dashboard from '@/app/components/modules/Dashboard';
 import GoalsAttainment from '@/app/components/modules/GoalsAttainment';
 import BowtieFunnel from '@/app/components/modules/BowtieFunnel';
+import CrossSell from '@/app/components/modules/CrossSell';
+import RecommendedActions from '@/app/components/modules/RecommendedActions';
 import PaidMedia from '@/app/components/modules/PaidMedia';
-import DataImport from '@/app/components/modules/DataImport';
-
-type Module = 'goals' | 'bowtie' | 'media' | 'data';
+import DataFlow from '@/app/components/modules/DataFlow';
 
 export default function Home() {
-  const [activeModule, setActiveModule] = useState<Module>('goals');
+  const [activeModule, setActiveModule] = useState<Module>('dashboard');
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: '#0D0D17' }}>
       <Sidebar activeModule={activeModule} onModuleChange={setActiveModule} />
       <main className="flex-1 overflow-y-auto">
         <div className="p-8 max-w-screen-xl mx-auto">
+          {activeModule === 'dashboard' && <Dashboard onNavigate={setActiveModule} />}
           {activeModule === 'goals' && <GoalsAttainment />}
           {activeModule === 'bowtie' && <BowtieFunnel />}
+          {activeModule === 'crosssell' && <CrossSell />}
+          {activeModule === 'recommended' && <RecommendedActions />}
           {activeModule === 'media' && <PaidMedia />}
-          {activeModule === 'data' && <DataImport />}
+          {activeModule === 'data' && <DataFlow />}
         </div>
       </main>
+      <Chatbot />
     </div>
   );
 }

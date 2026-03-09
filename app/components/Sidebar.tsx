@@ -1,6 +1,6 @@
 'use client';
 
-type Module = 'goals' | 'bowtie' | 'media' | 'data';
+import { Module } from '@/app/types';
 
 const modules: {
   id: Module;
@@ -8,6 +8,19 @@ const modules: {
   tag: string;
   icon: (active: boolean) => React.ReactNode;
 }[] = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    tag: 'HOME',
+    icon: (active) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="14" y="14" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+      </svg>
+    ),
+  },
   {
     id: 'goals',
     label: 'Goals & Attainment',
@@ -32,9 +45,29 @@ const modules: {
     ),
   },
   {
+    id: 'crosssell',
+    label: 'Cross Sell / Expansion',
+    tag: 'MOD 3',
+    icon: (active) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'recommended',
+    label: 'Recommended Actions',
+    tag: 'MOD 4',
+    icon: (active) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" />
+      </svg>
+    ),
+  },
+  {
     id: 'media',
     label: 'Paid Media & Campaigns',
-    tag: 'MOD 3',
+    tag: 'MOD 5',
     icon: (active) => (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -43,13 +76,11 @@ const modules: {
   },
   {
     id: 'data',
-    label: 'Data Import',
-    tag: 'MOD 4',
+    label: 'Data Flow',
+    tag: 'MOD 6',
     icon: (active) => (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round">
-        <ellipse cx="12" cy="5" rx="9" ry="3" />
-        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+        <path d="M5 12h14M12 5l7 7-7 7" />
       </svg>
     ),
   },
@@ -108,7 +139,7 @@ export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) 
       </div>
 
       {/* Navigation */}
-      <nav className="flex flex-col gap-0.5 px-3 py-4 flex-1">
+      <nav className="flex flex-col gap-0.5 px-3 py-4 flex-1 overflow-y-auto">
         <p
           className="text-xs font-semibold px-2 mb-2"
           style={{ color: '#2A2A44', letterSpacing: '0.12em' }}
@@ -129,7 +160,7 @@ export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) 
             >
               <span className="flex-shrink-0">{m.icon(isActive)}</span>
               <span
-                className="text-sm font-medium leading-tight"
+                className="text-sm font-medium leading-tight flex-1"
                 style={{ color: isActive ? '#FFFFFF' : '#5A5A7A' }}
               >
                 {m.label}
@@ -151,7 +182,7 @@ export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) 
           className="text-xs font-semibold px-2 mb-2"
           style={{ color: '#2A2A44', letterSpacing: '0.12em' }}
         >
-          AI INSIGHTS
+          AI ASSISTANT
         </p>
         <div
           className="rounded-lg px-3 py-2.5 flex items-center gap-2"
@@ -161,22 +192,17 @@ export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) 
             cursor: 'pointer',
           }}
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3A3A5A" strokeWidth="2">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" fill="#4E1683" />
           </svg>
           <span className="text-xs" style={{ color: '#3A3A5A' }}>
-            Ask Gemini...
+            Ask Spyglass AI...
           </span>
         </div>
-        <div
-          className="flex items-center gap-1.5 px-1 mt-2"
-        >
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5z" fill="#2A2A44" />
-          </svg>
+        <div className="flex items-center gap-1.5 px-1 mt-2">
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#70DA25' }} />
           <span className="text-xs" style={{ color: '#2A2A44' }}>
-            Powered by Gemini
+            Online · GTM Intelligence
           </span>
         </div>
       </div>
