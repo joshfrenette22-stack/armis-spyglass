@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Theme, useTheme } from '@/app/context/ThemeContext';
+import { ArmisLogoFull } from '@/app/components/ArmisLogo';
 
 interface WelcomeScreenProps {
   onComplete: () => void;
@@ -179,34 +180,17 @@ export default function WelcomeScreen({ onComplete, hasTheme }: WelcomeScreenPro
         animation: phase !== 'logo' ? 'ws-fade-up 0.7s ease both' : 'none',
         marginBottom: 8,
       }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-          {/* Armis logo mark */}
-          <svg width="52" height="46" viewBox="0 0 52 46" fill="none" style={{ marginBottom: 4 }}>
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M26 0L52 46H0L26 0ZM26 16L42 44H10L26 16Z"
-              fill="#AA56FD"
-            />
-          </svg>
-          {/* ARMIS wordmark */}
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-            <span style={{
-              fontSize: 28,
-              fontWeight: 800,
-              color: '#FFFFFF',
-              letterSpacing: '0.25em',
-              lineHeight: 1,
-            }}>ARMIS</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.6)', marginBottom: 4 }}>®</span>
-          </div>
-          {/* SPYGLASS subtitle */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+          <ArmisLogoFull
+            height={36}
+            markColor="#c084fc"
+            textColor="rgba(255,255,255,0.92)"
+          />
           <div style={{
-            fontSize: 13,
+            fontSize: 11,
             fontWeight: 600,
             letterSpacing: '0.3em',
-            color: '#AA56FD',
-            marginTop: -4,
+            color: '#7B5EA7',
           }}>
             SPYGLASS
           </div>

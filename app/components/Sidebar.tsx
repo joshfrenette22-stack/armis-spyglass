@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Module } from '@/app/types';
 import { useTheme } from '@/app/context/ThemeContext';
+import { ArmisLogoMark, ArmisLogoFull } from '@/app/components/ArmisLogo';
 
 const modules: { id: Module; label: string; tag: string; icon: (active: boolean, muted: string) => React.ReactNode }[] = [
   {
@@ -175,30 +176,20 @@ export default function Sidebar({ activeModule, onModuleChange, onOpenChat, mobi
             flexShrink: 0,
           }}
         >
-          {/* Armis logo mark */}
-          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32 }}>
-            <svg width="26" height="24" viewBox="0 0 52 46" fill="none">
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M26 0L52 46H0L26 0ZM26 16L42 44H10L26 16Z"
-                fill={isLight ? '#3D1A78' : '#AA56FD'}
+          {collapsed ? (
+            <ArmisLogoMark
+              size={28}
+              color={isLight ? '#48206e' : '#c084fc'}
+            />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <ArmisLogoFull
+                height={22}
+                markColor={isLight ? '#48206e' : '#c084fc'}
+                textColor={isLight ? '#231f20' : 'rgba(255,255,255,0.88)'}
               />
-            </svg>
-          </div>
-          {!collapsed && (
-            <div style={{ overflow: 'hidden' }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                <span style={{ fontSize: 14, fontWeight: 800, color: isLight ? '#3D1A78' : '#AA56FD', letterSpacing: '0.12em', lineHeight: 1 }}>
-                  ARMIS
-                </span>
-                <span style={{ fontSize: 7, fontWeight: 700, color: isLight ? '#3D1A78' : '#AA56FD', marginBottom: 3 }}>®</span>
-              </div>
-              <div style={{ fontSize: 10, fontWeight: 600, color: text1, letterSpacing: '0.1em', lineHeight: 1.2, marginTop: 2 }}>
+              <div style={{ fontSize: 10, fontWeight: 600, color: text3, letterSpacing: '0.18em', paddingLeft: 1 }}>
                 SPYGLASS
-              </div>
-              <div style={{ fontSize: 10, color: text3, letterSpacing: '0.03em', marginTop: 1 }}>
-                GTM Intelligence
               </div>
             </div>
           )}
