@@ -418,9 +418,10 @@ const STAGE_COLORS: Record<string, string> = {
 
 // ─── Custom Recharts Tooltip ──────────────────────────────────────────────────
 
-function AttrTooltip({ active, payload, tk }: { active?: boolean; payload?: { payload: ChannelRow }[]; tk: Tokens }) {
+function AttrTooltip({ active, payload, tk }: { active?: boolean; payload?: ReadonlyArray<{ payload?: ChannelRow }>; tk: Tokens }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
+  if (!d) return null;
   return (
     <div
       className="rounded-xl px-4 py-3 text-xs flex flex-col gap-1.5"
