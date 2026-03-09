@@ -181,24 +181,20 @@ export default function Sidebar({ activeModule, onModuleChange, onOpenChat }: Si
             <button
               key={m.id}
               onClick={() => onModuleChange(m.id)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-left w-full transition-all"
+              className="flex items-center gap-3 px-3 rounded-lg text-left w-full transition-all"
               style={{
                 background: isActive ? navActiveBg : 'transparent',
                 borderLeft: isActive ? '2px solid #2ABAFF' : '2px solid transparent',
+                paddingTop: 9,
+                paddingBottom: 9,
               }}
             >
               <span className="flex-shrink-0">{m.icon(isActive)}</span>
               <span
-                className="text-sm font-medium leading-tight flex-1"
-                style={{ color: isActive ? textPrimary : textSecondary }}
+                className="text-sm leading-tight flex-1"
+                style={{ color: isActive ? textPrimary : textSecondary, fontWeight: isActive ? 600 : 400 }}
               >
                 {m.label}
-              </span>
-              <span
-                className="ml-auto text-xs flex-shrink-0"
-                style={{ color: isActive ? '#4E1683' : textMuted, fontWeight: 600 }}
-              >
-                {m.tag}
               </span>
             </button>
           );

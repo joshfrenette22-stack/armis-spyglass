@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Module } from '@/app/types';
 import { useTheme } from '@/app/context/ThemeContext';
 import Sidebar from '@/app/components/Sidebar';
+import TopBar from '@/app/components/TopBar';
 import Chatbot from '@/app/components/Chatbot';
 import Dashboard from '@/app/components/modules/Dashboard';
 import GoalsAttainment from '@/app/components/modules/GoalsAttainment';
@@ -27,7 +28,7 @@ export default function Home() {
     setHasTheme(!!saved);
   }, []);
 
-  const pageBackground = theme === 'light' ? '#F4F4FA' : '#0D0D17';
+  const pageBg = theme === 'light' ? '#F5F5FA' : '#09090F';
 
   return (
     <>
@@ -39,21 +40,32 @@ export default function Home() {
       )}
       <div
         className="flex h-screen overflow-hidden"
-        style={{ background: pageBackground, transition: 'background 0.3s ease' }}
+        style={{ background: pageBg, transition: 'background 0.3s ease' }}
       >
-        <Sidebar activeModule={activeModule} onModuleChange={setActiveModule} onOpenChat={() => setChatOpen(true)} />
-        <main className="flex-1 overflow-y-auto">
-          <div className="p-8 max-w-screen-xl mx-auto">
-            {activeModule === 'dashboard' && <Dashboard onNavigate={setActiveModule} />}
-            {activeModule === 'goals' && <GoalsAttainment />}
-            {activeModule === 'bowtie' && <BowtieFunnel />}
-            {activeModule === 'crosssell' && <CrossSell />}
-            {activeModule === 'attribution' && <Attribution />}
-            {activeModule === 'recommended' && <RecommendedActions />}
-            {activeModule === 'media' && <PaidMedia />}
-            {activeModule === 'data' && <DataFlow />}
-          </div>
-        </main>
+        <Sidebar
+          activeModule={activeModule}
+          onModuleChange={setActiveModule}
+          onOpenChat={() => setChatOpen(true)}
+        />
+
+        {/* Main column: TopBar + scrollable content */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <TopBar activeModule={activeModule} />
+
+          <main style={{ flex: 1, overflowY: 'auto' }}>
+            <div style={{ padding: '28px 32px', maxWidth: 1280, margin: '0 auto' }}>
+              {activeModule === 'dashboard'   && <Dashboard onNavigate={setActiveModule} />}
+              {activeModule === 'goals'       && <GoalsAttainment />}
+              {activeModule === 'bowtie'      && <BowtieFunnel />}
+              {activeModule === 'crosssell'   && <CrossSell />}
+              {activeModule === 'attribution' && <Attribution />}
+              {activeModule === 'recommended' && <RecommendedActions />}
+              {activeModule === 'media'       && <PaidMedia />}
+              {activeModule === 'data'        && <DataFlow />}
+            </div>
+          </main>
+        </div>
+
         <Chatbot open={chatOpen} onOpenChange={setChatOpen} />
       </div>
     </>
