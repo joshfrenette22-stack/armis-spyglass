@@ -343,7 +343,7 @@ export default function GoalsAttainment() {
   return (
     <div className="page-in flex flex-col gap-6">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between wrap-mobile">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: tk.t1 }}>
             Goals &amp; Attainment
@@ -357,7 +357,7 @@ export default function GoalsAttainment() {
         {/* Granularity selector */}
         <div
           className="flex items-center gap-1 p-1 rounded-lg flex-shrink-0"
-          style={{ background: tk.tabBg, border: `1px solid ${tk.tabBdr}` }}
+          style={{ background: tk.tabBg, border: `1px solid ${tk.tabBdr}`, overflowX: 'auto', maxWidth: '100%' }}
         >
           {(Object.keys(granularityMeta) as Granularity[]).map((g) => (
             <button
@@ -376,7 +376,7 @@ export default function GoalsAttainment() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <KPICard
           label="Pipeline Generated"
           actual="$312M"
@@ -416,7 +416,7 @@ export default function GoalsAttainment() {
         <p className="text-xs font-medium mb-3" style={{ color: tk.t4 }}>
           {granularityMeta[granularity].subtitle}
         </p>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <AttainmentChart
             data={data}
             title="Pipeline Generated vs Target"

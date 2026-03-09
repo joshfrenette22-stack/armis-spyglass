@@ -178,3 +178,22 @@ button:focus-visible { outline: 2px solid rgba(42,186,255,0.5); outline-offset: 
     grid-template-columns: 1fr 1fr !important;
   }
 }
+
+/* ── Responsive grid helpers ── */
+.grid-kpi        { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-2col       { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3col       { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+@media (max-width: 768px) {
+  .grid-kpi      { grid-template-columns: 1fr 1fr; }
+  .grid-2col     { grid-template-columns: 1fr; }
+  .grid-3col     { grid-template-columns: 1fr; }
+  .hide-mobile   { display: none !important; }
+  .stack-mobile  { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
+  .wrap-mobile   { flex-wrap: wrap !important; }
+  .text-sm-mobile { font-size: 12px !important; }
+}
+
+@media (max-width: 480px) {
+  .grid-kpi      { grid-template-columns: 1fr; }
+}

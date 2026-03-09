@@ -116,7 +116,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (m: Module) => v
     <div className="page-in" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
       {/* ── KPI Row ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
+      <div className="grid-kpi">
         {kpis.map((k, i) => (
           <div
             key={k.label}
@@ -217,8 +217,10 @@ export default function Dashboard({ onNavigate }: { onNavigate: (m: Module) => v
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
-                  padding: '0 20px',
-                  height: 52,
+                  padding: '8px 20px',
+                  minHeight: 52,
+                  height: 'auto',
+                  flexWrap: 'wrap' as const,
                   borderBottom: i < notifications.length - 1 ? `1px solid ${divider}` : 'none',
                   background: isUnread ? unreadRowBg : 'transparent',
                 }}
@@ -256,7 +258,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (m: Module) => v
                   fontWeight: isUnread ? 600 : 400,
                   color: t1,
                   flexShrink: 0,
-                  width: 148,
+                  maxWidth: 148,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -265,7 +267,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (m: Module) => v
                 </span>
 
                 {/* Detail */}
-                <span style={{
+                <span className="hide-mobile" style={{
                   fontSize: 12,
                   color: t2,
                   flex: 1,
@@ -297,7 +299,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (m: Module) => v
           <span style={{ fontSize: 14, fontWeight: 600, color: t1 }}>Module Overview</span>
           <span style={{ fontSize: 11, color: t3 }}>Click to explore</span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="grid-2col">
           {moduleCards.map((m) => (
             <button
               key={m.id}
@@ -387,10 +389,11 @@ export default function Dashboard({ onNavigate }: { onNavigate: (m: Module) => v
           </button>
         </div>
 
+        <div style={{ overflowX: 'auto' }}>
         {/* Column headers */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 140px 120px 80px 60px',
+          gridTemplateColumns: '1fr 100px 100px 70px 55px',
           padding: '8px 20px',
           borderBottom: `1px solid ${divider}`,
         }}>
@@ -416,7 +419,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (m: Module) => v
               className="hov-row"
               style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 140px 120px 80px 60px',
+                gridTemplateColumns: '1fr 100px 100px 70px 55px',
                 alignItems: 'center',
                 padding: '0 20px',
                 height: 50,
@@ -470,6 +473,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (m: Module) => v
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

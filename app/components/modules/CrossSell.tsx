@@ -123,7 +123,7 @@ export default function CrossSell() {
       </div>
 
       {/* Summary KPIs */}
-      <div className="grid grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
           { label: 'Opps > $1M', value: '10', color: '#2ABAFF' },
           { label: 'Gone Dark', value: '5', color: '#EF2146' },

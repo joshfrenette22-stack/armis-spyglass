@@ -146,7 +146,7 @@ export default function BowtieFunnel() {
         style={{ background: tk.card, border: `1px solid ${tk.border}` }}
       >
         {/* Summary KPIs */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             { label: 'Total Tracked Accounts', value: (4820 + 2140 + 893 + 312 + 234 + 247 + 198 + 134 + 67).toLocaleString() },
             { label: 'Pre-Sale Pipeline', value: '8,165 accounts' },
@@ -288,6 +288,7 @@ export default function BowtieFunnel() {
                 Close <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ display: 'inline', verticalAlign: 'middle' }}><path d="M18 6L6 18M6 6l12 12" /></svg>
               </button>
             </div>
+            <div style={{ overflowX: 'auto' }}>
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.divider}` }}>
@@ -335,6 +336,7 @@ export default function BowtieFunnel() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 
