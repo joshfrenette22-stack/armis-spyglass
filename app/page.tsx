@@ -15,10 +15,11 @@ import DataFlow from '@/app/components/modules/DataFlow';
 
 export default function Home() {
   const [activeModule, setActiveModule] = useState<Module>('dashboard');
+  const [chatOpen, setChatOpen] = useState(false);
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: '#0D0D17' }}>
-      <Sidebar activeModule={activeModule} onModuleChange={setActiveModule} />
+      <Sidebar activeModule={activeModule} onModuleChange={setActiveModule} onOpenChat={() => setChatOpen(true)} />
       <main className="flex-1 overflow-y-auto">
         <div className="p-8 max-w-screen-xl mx-auto">
           {activeModule === 'dashboard' && <Dashboard onNavigate={setActiveModule} />}
@@ -31,7 +32,7 @@ export default function Home() {
           {activeModule === 'data' && <DataFlow />}
         </div>
       </main>
-      <Chatbot />
+      <Chatbot open={chatOpen} onOpenChange={setChatOpen} />
     </div>
   );
 }

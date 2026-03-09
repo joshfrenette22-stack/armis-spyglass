@@ -43,7 +43,7 @@ const RULES: { keywords: string[]; response: string }[] = [
   },
   {
     keywords: ['help', 'what can you do', 'capabilities', 'what do you know', 'how do you work'],
-    response: `I'm the Spyglass AI assistant — I have full context across all your GTM data sources:\n\n**Goals & Attainment** — Pipeline, revenue, win rates, quota attainment\n**Bowtie Funnel** — Account stage visibility across Fortune 500 targets\n**Recommended Actions** — AI-ranked next steps and critical alerts\n**Paid Media** — Campaign performance, CPL, budget optimization\n**Cross Sell / Expansion** — Install base health, whitespace, upsell opps\n\nJust ask me anything like:\n• "What's our pipeline attainment?"\n• "Which accounts have gone dark?"\n• "Where should we reallocate budget?"\n• "What's the Boeing account status?"`,
+    response: `I'm the Gemini assistant — I have full context across all your GTM data sources:\n\n**Goals & Attainment** — Pipeline, revenue, win rates, quota attainment\n**Bowtie Funnel** — Account stage visibility across Fortune 500 targets\n**Recommended Actions** — AI-ranked next steps and critical alerts\n**Paid Media** — Campaign performance, CPL, budget optimization\n**Cross Sell / Expansion** — Install base health, whitespace, upsell opps\n\nJust ask me anything like:\n• "What's our pipeline attainment?"\n• "Which accounts have gone dark?"\n• "Where should we reallocate budget?"\n• "What's the Boeing account status?"`,
   },
 ];
 
@@ -60,7 +60,7 @@ function getResponse(input: string): string {
 const STARTER_MESSAGES: Message[] = [
   {
     role: 'assistant',
-    content: `Hi! I'm the Spyglass AI assistant. I have full context across your GTM data — pipeline, bowtie funnel, campaigns, install base, and competitive signals.\n\nWhat would you like to know?`,
+    content: `Hi! I'm Gemini, your GTM AI assistant. I have full context across your Spyglass data — pipeline, bowtie funnel, campaigns, install base, and competitive signals.\n\nWhat would you like to know?`,
     timestamp: getTime(),
   },
 ];
@@ -92,8 +92,13 @@ function renderContent(text: string) {
   });
 }
 
-export default function Chatbot() {
-  const [open, setOpen] = useState(false);
+interface ChatbotProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export default function Chatbot({ open, onOpenChange }: ChatbotProps) {
+  const setOpen = onOpenChange;
   const [messages, setMessages] = useState<Message[]>(STARTER_MESSAGES);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
@@ -149,7 +154,7 @@ export default function Chatbot() {
               </svg>
             </div>
             <div className="flex-1">
-              <div className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Spyglass AI</div>
+              <div className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Gemini</div>
               <div className="flex items-center gap-1 text-xs" style={{ color: '#70DA25' }}>
                 <span className="inline-block rounded-full flex-shrink-0" style={{ width: 7, height: 7, background: '#70DA25' }} />
                 Online · GTM Intelligence
@@ -296,7 +301,7 @@ export default function Chatbot() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" fill="white" />
             </svg>
-            <span className="text-xs font-bold text-white">Spyglass AI</span>
+            <span className="text-xs font-bold text-white">Gemini</span>
           </>
         )}
       </button>

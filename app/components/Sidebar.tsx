@@ -101,9 +101,10 @@ const modules: {
 interface SidebarProps {
   activeModule: Module;
   onModuleChange: (module: Module) => void;
+  onOpenChat: () => void;
 }
 
-export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) {
+export default function Sidebar({ activeModule, onModuleChange, onOpenChat }: SidebarProps) {
   return (
     <aside
       className="flex flex-col h-screen flex-shrink-0"
@@ -188,7 +189,7 @@ export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) 
         })}
       </nav>
 
-      {/* AI Insights */}
+      {/* AI Assistant */}
       <div className="px-3 pb-5" style={{ borderTop: '1px solid #1E1E32', paddingTop: 16 }}>
         <p
           className="text-xs font-semibold px-2 mb-2"
@@ -196,8 +197,9 @@ export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) 
         >
           AI ASSISTANT
         </p>
-        <div
-          className="rounded-lg px-3 py-2.5 flex items-center gap-2"
+        <button
+          onClick={onOpenChat}
+          className="w-full rounded-lg px-3 py-2.5 flex items-center gap-2 transition-all hover:opacity-80"
           style={{
             background: '#0F0F1C',
             border: '1px solid #2A2A40',
@@ -208,9 +210,9 @@ export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) 
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" fill="#4E1683" />
           </svg>
           <span className="text-xs" style={{ color: '#3A3A5A' }}>
-            Ask Spyglass AI...
+            Ask Gemini...
           </span>
-        </div>
+        </button>
         <div className="flex items-center gap-1.5 px-1 mt-2">
           <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#70DA25' }} />
           <span className="text-xs" style={{ color: '#2A2A44' }}>
