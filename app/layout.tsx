@@ -14,6 +14,11 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   title: "Armis Spyglass — GTM Intelligence",
   description: "Internal GTM intelligence platform for Armis",
+  icons: {
+    icon: '/favicon.svg',
+    shortcut: '/favicon.svg',
+    apple: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({

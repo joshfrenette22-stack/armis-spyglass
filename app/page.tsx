@@ -29,8 +29,13 @@ export default function Home() {
     const savedTheme = localStorage.getItem('armis-theme');
     const visited = localStorage.getItem('armis-visited');
     setHasTheme(!!savedTheme);
-    if (!visited) {
+    // Only show welcome animation on desktop/laptop (≥ 769px)
+    const isDesktop = window.innerWidth >= 769;
+    if (!visited && isDesktop) {
       setShowWelcome(true);
+    } else if (!visited) {
+      // Mobile: skip animation, just mark visited
+      localStorage.setItem('armis-visited', '1');
     }
   }, []);
 
