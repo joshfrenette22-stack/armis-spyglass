@@ -2,30 +2,59 @@
 
 import { useEffect, useState } from 'react';
 
+function SrcIcon({ id, color }: { id: string; color: string }) {
+  const p = { fill: 'none', stroke: color, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  if (id === '6sense') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill={color} stroke="none"/></svg>;
+  if (id === 'salesforce') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><path d="M18 10a4 4 0 0 0-4-4 4 4 0 0 0-7.5 1.4A3.5 3.5 0 0 0 7 14h11a3 3 0 0 0 0-4z"/></svg>;
+  if (id === 'google-ads') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>;
+  if (id === 'google-search') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>;
+  if (id === 'marketo') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>;
+  return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>;
+}
+
+function StepIcon({ id, color }: { id: string; color: string }) {
+  const p = { fill: 'none', stroke: color, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  if (id === 'ingest') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>;
+  if (id === 'validate') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>;
+  if (id === 'normalize') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>;
+  if (id === 'unify') return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>;
+  return <svg width="22" height="22" viewBox="0 0 24 24" {...p}><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>;
+}
+
+function ModuleIcon({ label, color }: { label: string; color: string }) {
+  const p = { fill: 'none', stroke: color, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  if (label === 'Dashboard') return <svg width="18" height="18" viewBox="0 0 24 24" {...p}><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>;
+  if (label === 'Bowtie Funnel') return <svg width="18" height="18" viewBox="0 0 24 24" {...p}><path d="M2 3l10 9L2 21"/><path d="M22 3l-10 9 10 9"/></svg>;
+  if (label === 'Goals & Attainment') return <svg width="18" height="18" viewBox="0 0 24 24" {...p}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill={color} stroke="none"/></svg>;
+  if (label === 'Paid Media') return <svg width="18" height="18" viewBox="0 0 24 24" {...p}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>;
+  if (label === 'Cross Sell') return <svg width="18" height="18" viewBox="0 0 24 24" {...p}><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>;
+  return <svg width="18" height="18" viewBox="0 0 24 24" {...p}><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>;
+}
+
 const sources = [
-  { id: '6sense', label: '6sense', sub: 'Intent & ABM', color: '#AA56FD', icon: '🎯', records: '48K', status: 'Live' },
-  { id: 'salesforce', label: 'Salesforce', sub: 'CRM · Opps, Contacts', color: '#2ABAFF', icon: '☁️', records: '214K', status: 'Live' },
-  { id: 'google-ads', label: 'Google Ads', sub: 'Paid Search Campaigns', color: '#70DA25', icon: '📊', records: '18K', status: 'Live' },
-  { id: 'google-search', label: 'Google Search', sub: 'Organic + GSC Data', color: '#ED8905', icon: '🔍', records: '9K', status: 'Live' },
-  { id: 'marketo', label: 'Marketo', sub: 'Marketing Automation', color: '#EF2146', icon: '✉️', records: '127K', status: 'Live' },
-  { id: 'website', label: 'Website Traffic', sub: 'GA4 + Pixel Events', color: '#2ABAFF', icon: '🌐', records: '341K', status: 'Live' },
+  { id: '6sense', label: '6sense', sub: 'Intent & ABM', color: '#AA56FD', records: '48K', status: 'Live' },
+  { id: 'salesforce', label: 'Salesforce', sub: 'CRM · Opps, Contacts', color: '#2ABAFF', records: '214K', status: 'Live' },
+  { id: 'google-ads', label: 'Google Ads', sub: 'Paid Search Campaigns', color: '#70DA25', records: '18K', status: 'Live' },
+  { id: 'google-search', label: 'Google Search', sub: 'Organic + GSC Data', color: '#ED8905', records: '9K', status: 'Live' },
+  { id: 'marketo', label: 'Marketo', sub: 'Marketing Automation', color: '#EF2146', records: '127K', status: 'Live' },
+  { id: 'website', label: 'Website Traffic', sub: 'GA4 + Pixel Events', color: '#2ABAFF', records: '341K', status: 'Live' },
 ];
 
 const processingSteps = [
-  { id: 'ingest', label: 'Ingest', desc: 'API connectors & webhooks pull raw data from all sources in real time', icon: '⬇️', color: '#AA56FD' },
-  { id: 'validate', label: 'Validate', desc: 'Schema checks, deduplication, null handling, and anomaly detection', icon: '✅', color: '#2ABAFF' },
-  { id: 'normalize', label: 'Normalize', desc: 'Field mapping, currency standardization, UTM parsing, ID resolution', icon: '⚙️', color: '#70DA25' },
-  { id: 'unify', label: 'Unify', desc: 'Cross-source entity resolution — accounts, contacts, and campaign touchpoints merged', icon: '🔗', color: '#ED8905' },
-  { id: 'enrich', label: 'Enrich & Score', desc: 'AI scoring, intent weighting, funnel stage assignment, opportunity attribution', icon: '🤖', color: '#EF2146' },
+  { id: 'ingest', label: 'Ingest', desc: 'API connectors & webhooks pull raw data from all sources in real time', color: '#AA56FD' },
+  { id: 'validate', label: 'Validate', desc: 'Schema checks, deduplication, null handling, and anomaly detection', color: '#2ABAFF' },
+  { id: 'normalize', label: 'Normalize', desc: 'Field mapping, currency standardization, UTM parsing, ID resolution', color: '#70DA25' },
+  { id: 'unify', label: 'Unify', desc: 'Cross-source entity resolution — accounts, contacts, and campaign touchpoints merged', color: '#ED8905' },
+  { id: 'enrich', label: 'Enrich & Score', desc: 'AI scoring, intent weighting, funnel stage assignment, opportunity attribution', color: '#EF2146' },
 ];
 
 const outputModules = [
-  { label: 'Dashboard', color: '#AA56FD', icon: '📊' },
-  { label: 'Bowtie Funnel', color: '#2ABAFF', icon: '⬡' },
-  { label: 'Goals & Attainment', color: '#70DA25', icon: '🎯' },
-  { label: 'Paid Media', color: '#ED8905', icon: '📈' },
-  { label: 'Cross Sell', color: '#EF2146', icon: '💡' },
-  { label: 'AI Insights', color: '#AA56FD', icon: '✨' },
+  { label: 'Dashboard', color: '#AA56FD' },
+  { label: 'Bowtie Funnel', color: '#2ABAFF' },
+  { label: 'Goals & Attainment', color: '#70DA25' },
+  { label: 'Paid Media', color: '#ED8905' },
+  { label: 'Cross Sell', color: '#EF2146' },
+  { label: 'AI Insights', color: '#AA56FD' },
 ];
 
 function useAnimatedParticles(active: boolean) {
@@ -95,7 +124,7 @@ export default function DataFlow() {
         style={{ background: '#13131F', border: '1px solid #2A2A40' }}
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm font-bold" style={{ color: '#70DA25' }}>● LIVE</span>
+          <span className="flex items-center gap-1.5 text-sm font-bold" style={{ color: '#70DA25' }}><span className="inline-block rounded-full" style={{ width: 7, height: 7, background: '#70DA25' }} /> LIVE</span>
           <span className="text-xs" style={{ color: '#3A3A5A' }}>Pipeline running</span>
         </div>
         {[
@@ -145,7 +174,7 @@ export default function DataFlow() {
                   boxShadow: activeSource === src.id ? `0 0 16px ${src.color}30` : 'none',
                 }}
               >
-                <span className="text-2xl">{src.icon}</span>
+                <SrcIcon id={src.id} color={src.color} />
                 <span className="text-xs font-bold text-center leading-tight" style={{ color: '#FFFFFF' }}>
                   {src.label}
                 </span>
@@ -198,7 +227,7 @@ export default function DataFlow() {
                     minHeight: 120,
                   }}
                 >
-                  <span className="text-xl">{step.icon}</span>
+                  <StepIcon id={step.id} color={step.color} />
                   <span className="text-xs font-bold" style={{ color: step.color }}>
                     STEP {i + 1}
                   </span>
@@ -269,7 +298,7 @@ export default function DataFlow() {
                   border: `1px solid ${mod.color}28`,
                 }}
               >
-                <span className="text-lg">{mod.icon}</span>
+                <ModuleIcon label={mod.label} color={mod.color} />
                 <span className="text-xs font-semibold leading-tight" style={{ color: mod.color }}>
                   {mod.label}
                 </span>
@@ -308,7 +337,7 @@ export default function DataFlow() {
             ].map((src, i) => (
               <tr key={src.id} style={{ background: i % 2 === 0 ? '#13131F' : '#0F0F1C', borderBottom: '1px solid #1E1E32' }}>
                 <td className="px-5 py-3 font-semibold" style={{ color: '#FFFFFF' }}>
-                  <span className="mr-2">{src.icon}</span>{src.label}
+                  <span className="mr-2 inline-flex items-center"><SrcIcon id={src.id} color={src.color} /></span>{src.label}
                 </td>
                 <td className="px-5 py-3 text-xs" style={{ color: '#5A5A7A' }}>{src.type}</td>
                 <td className="px-5 py-3 font-bold text-xs" style={{ color: src.color }}>{src.records}</td>

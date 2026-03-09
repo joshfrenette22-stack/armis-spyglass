@@ -2,6 +2,60 @@
 
 import { useState } from 'react';
 
+function KpiIcon({ type, color }: { type: string; color: string }) {
+  if (type === 'risk') return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
+  if (type === 'ai') return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+      <path d="M9 8h6M9 12h4" />
+    </svg>
+  );
+  if (type === 'check') return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="9 11 12 14 22 4" />
+      <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+    </svg>
+  );
+  // revenue
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="12" y1="1" x2="12" y2="23" />
+      <path d="M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6" />
+    </svg>
+  );
+}
+
+function InsightIcon({ type, color }: { type: string; color: string }) {
+  if (type === 'pipeline') return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+    </svg>
+  );
+  if (type === 'campaign') return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="3" width="20" height="14" rx="2" /><polyline points="8 21 12 17 16 21" />
+    </svg>
+  );
+  if (type === 'competitive') return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" fill={color} stroke="none" />
+    </svg>
+  );
+  // expansion
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" />
+    </svg>
+  );
+}
+
 const criticalAlerts = [
   {
     id: 1,
@@ -57,7 +111,7 @@ const aiInsights = [
   {
     id: 1,
     type: 'Pipeline Intelligence',
-    icon: '🔮',
+    iconType: 'pipeline',
     color: '#AA56FD',
     insight: 'Your average deal velocity has slowed by 18 days vs Q3. 23 opportunities have been in Evaluate stage for more than 60 days. Historically, deals stalled at this stage have a 31% higher churn rate. Focus deal acceleration on JPMorgan Chase, Boeing, and Duke Energy — your 3 largest Decision-adjacent deals.',
     confidence: 94,
@@ -67,7 +121,7 @@ const aiInsights = [
   {
     id: 2,
     type: 'Campaign Performance',
-    icon: '📊',
+    iconType: 'campaign',
     color: '#2ABAFF',
     insight: '6sense ABM is outperforming all other channels by 2.4x on pipeline attribution. Accounts targeted by 6sense in Q3 closed 22% faster and at 14% higher ACV. Consider expanding 6sense budget by $50K and targeting Utilities vertical — 34 utility accounts currently in high-intent surge.',
     confidence: 87,
@@ -77,7 +131,7 @@ const aiInsights = [
   {
     id: 3,
     type: 'Competitive Intelligence',
-    icon: '🎯',
+    iconType: 'competitive',
     color: '#ED8905',
     insight: 'Competitor mentions detected in 3 active evaluations: Ford Motor (Claroty), SAIC (Forescout), and Exelon (Nozomi). Ford is the highest risk — Claroty demo was mentioned in Gong call on Feb 14. Recommend deploying competitive battlecard and scheduling a head-to-head technical workshop.',
     confidence: 78,
@@ -87,7 +141,7 @@ const aiInsights = [
   {
     id: 4,
     type: 'Expansion Opportunity',
-    icon: '💡',
+    iconType: 'expansion',
     color: '#70DA25',
     insight: 'Pfizer\'s OT environment has grown by 34% in device count since initial deployment per our telemetry data. They are now monitoring 2,400 devices but licensed for 2,000 — creating an immediate upsell opportunity. Additionally, their Compliance Manager whitespace represents $820K in net-new ARR.',
     confidence: 92,
@@ -108,10 +162,10 @@ const nextSteps = [
 ];
 
 const kpiMetrics = [
-  { label: 'Pipeline at Risk', value: '$7.4M', trend: '-12%', trendColor: '#EF2146', sub: 'Gone dark accounts', icon: '⚠️' },
-  { label: 'AI Confidence Score', value: '91%', trend: '+4%', trendColor: '#70DA25', sub: 'Forecast accuracy', icon: '🤖' },
-  { label: 'Actions Completed', value: '23/31', trend: '74%', trendColor: '#ED8905', sub: 'This week', icon: '✅' },
-  { label: 'Revenue Impact', value: '$12.6M', trend: 'Addressable', trendColor: '#2ABAFF', sub: 'From recommendations', icon: '💰' },
+  { label: 'Pipeline at Risk', value: '$7.4M', trend: '-12%', trendColor: '#EF2146', sub: 'Gone dark accounts', iconType: 'risk' },
+  { label: 'AI Confidence Score', value: '91%', trend: '+4%', trendColor: '#70DA25', sub: 'Forecast accuracy', iconType: 'ai' },
+  { label: 'Actions Completed', value: '23/31', trend: '74%', trendColor: '#ED8905', sub: 'This week', iconType: 'check' },
+  { label: 'Revenue Impact', value: '$12.6M', trend: 'Addressable', trendColor: '#2ABAFF', sub: 'From recommendations', iconType: 'revenue' },
 ];
 
 export default function RecommendedActions() {
@@ -155,7 +209,7 @@ export default function RecommendedActions() {
             style={{ background: '#13131F', border: '1px solid #2A2A40' }}
           >
             <div className="flex items-start justify-between mb-2">
-              <span className="text-lg">{m.icon}</span>
+              <KpiIcon type={m.iconType} color={m.trendColor} />
               <span className="text-xs font-bold" style={{ color: m.trendColor }}>
                 {m.trend}
               </span>
@@ -172,8 +226,9 @@ export default function RecommendedActions() {
       {/* Critical Alerts */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs font-bold tracking-wider" style={{ color: '#EF2146' }}>
-            🚨 CRITICAL ALERTS
+          <span className="text-xs font-bold tracking-wider flex items-center gap-1.5" style={{ color: '#EF2146' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#EF2146" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+            CRITICAL ALERTS
           </span>
           <span
             className="px-2 py-0.5 rounded-full text-xs font-bold"
@@ -258,8 +313,9 @@ export default function RecommendedActions() {
       {/* AI Insights */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs font-bold tracking-wider" style={{ color: '#AA56FD' }}>
-            🤖 AI INSIGHTS
+          <span className="text-xs font-bold tracking-wider flex items-center gap-1.5" style={{ color: '#AA56FD' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#AA56FD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /><path d="M9 8h6M9 12h4" /></svg>
+            AI INSIGHTS
           </span>
           <span className="text-xs" style={{ color: '#3A3A5A' }}>
             Synthesized from SFDC · 6sense · Gong · Platform Telemetry
@@ -276,7 +332,7 @@ export default function RecommendedActions() {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">{insight.icon}</span>
+                    <InsightIcon type={insight.iconType} color={insight.color} />
                     <span className="text-xs font-bold" style={{ color: insight.color }}>
                       {insight.type}
                     </span>
@@ -290,10 +346,10 @@ export default function RecommendedActions() {
                     </span>
                     <button
                       onClick={() => setDismissedInsights([...dismissedInsights, insight.id])}
-                      className="text-xs"
+                      className="flex items-center justify-center"
                       style={{ color: '#2A2A40' }}
                     >
-                      ✕
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2A2A40" strokeWidth="2.5" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
                     </button>
                   </div>
                 </div>
@@ -324,8 +380,9 @@ export default function RecommendedActions() {
       {/* Next Steps */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs font-bold tracking-wider" style={{ color: '#2ABAFF' }}>
-            📋 PRIORITIZED NEXT STEPS
+          <span className="text-xs font-bold tracking-wider flex items-center gap-1.5" style={{ color: '#2ABAFF' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2ABAFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+            PRIORITIZED NEXT STEPS
           </span>
           <span className="text-xs" style={{ color: '#3A3A5A' }}>
             {nextSteps.length} actions · AI-ranked by revenue impact

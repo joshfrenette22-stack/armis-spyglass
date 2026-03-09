@@ -254,7 +254,7 @@ const accountJourneys: AccountJourney[] = [
       { date: "Jan '24", channel: 'SDR Outreach',    action: '30-day POC initiated in prod environment — 1,200 devices', buyerStage: 'Evaluation' },
       { date: "Feb '24", channel: 'SDR Outreach',    action: 'Proposal delivered — $2.4M ARR, 3-year term', buyerStage: 'Decision' },
       { date: "Mar '24", channel: 'Direct',          action: 'Legal redline complete — procurement sign-off obtained', buyerStage: 'Decision' },
-      { date: "Mar 8",   channel: 'Direct',          action: '✓ CLOSED WON — $2.4M ARR · 3-year enterprise contract', buyerStage: 'Closed Won' },
+      { date: "Mar 8",   channel: 'Direct',          action: 'CLOSED WON — $2.4M ARR · 3-year enterprise contract', buyerStage: 'Closed Won' },
     ],
   },
   {
@@ -527,7 +527,9 @@ export default function Attribution() {
         </div>
         {/* Active model description */}
         <div className="rounded-xl px-4 py-3 flex items-start gap-3" style={{ background: 'rgba(78,22,131,0.12)', border: '1px solid rgba(123,19,232,0.2)' }}>
-          <span className="text-lg flex-shrink-0">🤖</span>
+          <span className="flex-shrink-0 flex items-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#AA56FD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /><path d="M9 8h6M9 12h4" /></svg>
+          </span>
           <div>
             <span className="text-xs font-bold" style={{ color: '#AA56FD' }}>{current.label}: </span>
             <span className="text-xs" style={{ color: '#8888AA' }}>{current.desc}</span>
@@ -717,7 +719,10 @@ export default function Attribution() {
 
           {/* Insight */}
           <div className="rounded-xl p-4" style={{ background: 'rgba(42,186,255,0.06)', border: '1px solid rgba(42,186,255,0.18)' }}>
-            <p className="text-sm font-semibold" style={{ color: '#2ABAFF' }}>💡 Path Intelligence Insight</p>
+            <p className="text-sm font-semibold flex items-center gap-1.5" style={{ color: '#2ABAFF' }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2ABAFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+              Path Intelligence Insight
+            </p>
             <p className="text-xs mt-1.5" style={{ color: '#8888AA', lineHeight: 1.6 }}>
               The highest win-rate path (51%) flows through <strong style={{ color: '#FFFFFF' }}>Events → 6sense ABM → SDR Outreach</strong> and closes in just 74 days — 23 days faster than average. This pattern suggests that in-person event interactions followed by ABM retargeting dramatically accelerate deal velocity. Recommendation: allocate more SDR follow-up capacity within 72h of event interactions.
             </p>

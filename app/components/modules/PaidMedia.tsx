@@ -163,17 +163,23 @@ export default function PaidMedia() {
         <div className="grid grid-cols-3 gap-4">
           {[
             {
-              icon: '📈',
+              icon: (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2ABAFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>
+              ),
               title: 'Trend Analysis',
               desc: 'Week-over-week and MoM performance curves per channel',
             },
             {
-              icon: '⚡',
+              icon: (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#AA56FD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+              ),
               title: 'Surge Detection',
               desc: 'AI-flagged anomalies in spend efficiency and lead velocity',
             },
             {
-              icon: '🎯',
+              icon: (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#70DA25" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" fill="#70DA25" stroke="none" /></svg>
+              ),
               title: 'Budget Pacing',
               desc: 'Real-time spend tracking vs monthly and quarterly allocations',
             },
@@ -183,7 +189,7 @@ export default function PaidMedia() {
               className="rounded-lg p-4"
               style={{ background: '#0D0D17', border: '1px solid #1E1E32' }}
             >
-              <div className="text-xl mb-2">{f.icon}</div>
+              <div className="mb-2">{f.icon}</div>
               <div className="text-sm font-semibold mb-1" style={{ color: '#FFFFFF' }}>
                 {f.title}
               </div>

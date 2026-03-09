@@ -215,7 +215,8 @@ export default function CrossSell() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm"
             style={{ background: 'rgba(239,33,70,0.08)', border: '1px solid rgba(239,33,70,0.2)', color: '#EF2146' }}
           >
-            ⚠️ 5 accounts have gone dark — representing $7.4M in pipeline at risk. AI recommends immediate re-engagement.
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EF2146" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+            5 accounts have gone dark — representing $7.4M in pipeline at risk. AI recommends immediate re-engagement.
           </div>
           <div className="rounded-xl overflow-hidden" style={{ border: '1px solid #2A2A40' }}>
             <table className="w-full text-sm">
@@ -394,8 +395,8 @@ export default function CrossSell() {
                       {acct.coverage.map((has, j) => (
                         <td key={j} className="px-3 py-3 text-center">
                           {has ? (
-                            <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold" style={{ background: 'rgba(112,218,37,0.15)', color: '#70DA25' }}>
-                              ✓
+                            <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg" style={{ background: 'rgba(112,218,37,0.15)' }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#70DA25" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                             </span>
                           ) : (
                             <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg" style={{ background: '#0F0F1C', border: '1px dashed #2A2A40' }}>
@@ -419,8 +420,9 @@ export default function CrossSell() {
             className="rounded-xl p-4"
             style={{ background: 'rgba(170,86,253,0.06)', border: '1px solid rgba(170,86,253,0.18)' }}
           >
-            <p className="text-sm font-semibold" style={{ color: '#AA56FD' }}>
-              💡 AI Whitespace Insight
+            <p className="text-sm font-semibold flex items-center gap-1.5" style={{ color: '#AA56FD' }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#AA56FD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+              AI Whitespace Insight
             </p>
             <p className="text-xs mt-1" style={{ color: '#8888AA' }}>
               6 of your install base accounts have less than 33% product coverage — representing an estimated $3.1M in net-new ARR from upsell alone. Pfizer and J&J are your highest-value expansion targets with strong health scores (92, 88) and confirmed whitespace in Compliance Manager and OT Monitoring.

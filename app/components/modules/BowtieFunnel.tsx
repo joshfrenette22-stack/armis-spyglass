@@ -283,7 +283,7 @@ export default function BowtieFunnel() {
                 className="text-xs px-2 py-1 rounded"
                 style={{ color: '#5A5A7A', background: '#1A1A2E' }}
               >
-                Close ✕
+                Close <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#5A5A7A" strokeWidth="2.5" strokeLinecap="round" style={{ display: 'inline', verticalAlign: 'middle' }}><path d="M18 6L6 18M6 6l12 12" /></svg>
               </button>
             </div>
             <table className="w-full text-sm">

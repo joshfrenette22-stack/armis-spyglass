@@ -19,15 +19,15 @@ const RULES: { keywords: string[]; response: string }[] = [
   },
   {
     keywords: ['bowtie', 'funnel', 'stage', 'awareness', 'consideration', 'evaluation', 'decision'],
-    response: `Here's the current bowtie funnel breakdown:\n\n**Pre-Sale:**\n• Awareness: 4,820 accounts\n• Consideration: 2,140 accounts\n• Evaluation: 893 accounts\n• Decision: 312 accounts\n\n**Post-Sale:**\n• Onboarding: 247 accounts\n• Adoption: 198 accounts\n• Expansion: 134 accounts\n• Advocacy: 67 accounts\n\n🔥 Top signal: Boeing has a 91 intent score and active POC in Evaluation. JPMorgan Chase is in legal review — closest to close at $2.4M ARR.`,
+    response: `Here's the current bowtie funnel breakdown:\n\n**Pre-Sale:**\n• Awareness: 4,820 accounts\n• Consideration: 2,140 accounts\n• Evaluation: 893 accounts\n• Decision: 312 accounts\n\n**Post-Sale:**\n• Onboarding: 247 accounts\n• Adoption: 198 accounts\n• Expansion: 134 accounts\n• Advocacy: 67 accounts\n\nTop signal: Boeing has a 91 intent score and active POC in Evaluation. JPMorgan Chase is in legal review — closest to close at $2.4M ARR.`,
   },
   {
     keywords: ['dark', 'gone dark', 'stalled', 'no response', 'silent'],
-    response: `5 accounts have gone dark, representing **$7.4M in at-risk pipeline**:\n\n1. **Raytheon Technologies** — $2.1M · 67 days dark (CRITICAL)\n2. **Ford Motor Company** — $1.8M · 54 days dark\n3. **Exelon Corporation** — $1.4M · 48 days dark\n4. **Dominion Energy** — $1.1M · 38 days dark\n5. **SAIC** — $890K · 43 days dark\n\n⚡ Good news: Raytheon's 6sense intent score re-surged to 74 this week — I recommend reaching out to VP of IT Diane Morrison immediately. Would you like me to draft a re-engagement email?`,
+    response: `5 accounts have gone dark, representing **$7.4M in at-risk pipeline**:\n\n1. **Raytheon Technologies** — $2.1M · 67 days dark (CRITICAL)\n2. **Ford Motor Company** — $1.8M · 54 days dark\n3. **Exelon Corporation** — $1.4M · 48 days dark\n4. **Dominion Energy** — $1.1M · 38 days dark\n5. **SAIC** — $890K · 43 days dark\n\nGood news: Raytheon's 6sense intent score re-surged to 74 this week — I recommend reaching out to VP of IT Diane Morrison immediately. Would you like me to draft a re-engagement email?`,
   },
   {
     keywords: ['campaign', 'media', 'linkedin', '6sense', 'demandbase', 'google ads', 'paid', 'budget'],
-    response: `Current paid media performance this quarter:\n\n| Channel | Spend | Leads | CPL | Trend |\n|---------|-------|-------|-----|-------|\n| LinkedIn | $142K | 847 | $168 | +12% |\n| Google Ads | $98K | 612 | $160 | +6% |\n| 6sense | $215K | 1,240 | $173 | **+31% ⚡** |\n| Demandbase | $88K | 394 | $223 | -4% |\n| Direct Mail | $34K | 89 | $382 | +2% |\n\n🎯 **AI Recommendation:** Reallocate $40K from LinkedIn to 6sense. 6sense is outperforming all channels and has 34 Utilities accounts currently in high-intent surge.`,
+    response: `Current paid media performance this quarter:\n\n| Channel | Spend | Leads | CPL | Trend |\n|---------|-------|-------|-----|-------|\n| LinkedIn | $142K | 847 | $168 | +12% |\n| Google Ads | $98K | 612 | $160 | +6% |\n| 6sense | $215K | 1,240 | $173 | **+31%** |\n| Demandbase | $88K | 394 | $223 | -4% |\n| Direct Mail | $34K | 89 | $382 | +2% |\n\n**AI Recommendation:** Reallocate $40K from LinkedIn to 6sense. 6sense is outperforming all channels and has 34 Utilities accounts currently in high-intent surge.`,
   },
   {
     keywords: ['expansion', 'upsell', 'cross sell', 'whitespace', 'install base', 'renewal'],
@@ -39,11 +39,11 @@ const RULES: { keywords: string[]; response: string }[] = [
   },
   {
     keywords: ['recommend', 'action', 'what should', 'next step', 'priority', 'top priority'],
-    response: `Based on current data, here are your top 5 priorities:\n\n1. 🚨 **TODAY** — Call Diane Morrison at Raytheon (67-day dark opp, $2.1M)\n2. 🚨 **TODAY** — Q4 deal acceleration review with sales leadership\n3. ⚡ **THIS WEEK** — Reallocate $40K from LinkedIn to 6sense\n4. ⚡ **THIS WEEK** — Deploy Claroty battlecard to Ford Motor evaluation\n5. ⚡ **THIS WEEK** — Pfizer expansion conversation (device overage + Compliance Mgr gap)\n\nVisit the **Recommended Actions** tab for the full AI-ranked list of 8 action items with owner assignments.`,
+    response: `Based on current data, here are your top 5 priorities:\n\n1. **TODAY** — Call Diane Morrison at Raytheon (67-day dark opp, $2.1M)\n2. **TODAY** — Q4 deal acceleration review with sales leadership\n3. **THIS WEEK** — Reallocate $40K from LinkedIn to 6sense\n4. **THIS WEEK** — Deploy Claroty battlecard to Ford Motor evaluation\n5. **THIS WEEK** — Pfizer expansion conversation (device overage + Compliance Mgr gap)\n\nVisit the **Recommended Actions** tab for the full AI-ranked list of 8 action items with owner assignments.`,
   },
   {
     keywords: ['help', 'what can you do', 'capabilities', 'what do you know', 'how do you work'],
-    response: `I'm the Spyglass AI assistant — I have full context across all your GTM data sources:\n\n📊 **Goals & Attainment** — Pipeline, revenue, win rates, quota attainment\n🎯 **Bowtie Funnel** — Account stage visibility across Fortune 500 targets\n💡 **Recommended Actions** — AI-ranked next steps and critical alerts\n📈 **Paid Media** — Campaign performance, CPL, budget optimization\n🔄 **Cross Sell / Expansion** — Install base health, whitespace, upsell opps\n\nJust ask me anything like:\n• "What's our pipeline attainment?"\n• "Which accounts have gone dark?"\n• "Where should we reallocate budget?"\n• "What's the Boeing account status?"`,
+    response: `I'm the Spyglass AI assistant — I have full context across all your GTM data sources:\n\n**Goals & Attainment** — Pipeline, revenue, win rates, quota attainment\n**Bowtie Funnel** — Account stage visibility across Fortune 500 targets\n**Recommended Actions** — AI-ranked next steps and critical alerts\n**Paid Media** — Campaign performance, CPL, budget optimization\n**Cross Sell / Expansion** — Install base health, whitespace, upsell opps\n\nJust ask me anything like:\n• "What's our pipeline attainment?"\n• "Which accounts have gone dark?"\n• "Where should we reallocate budget?"\n• "What's the Boeing account status?"`,
   },
 ];
 
@@ -150,14 +150,17 @@ export default function Chatbot() {
             </div>
             <div className="flex-1">
               <div className="text-sm font-bold" style={{ color: '#FFFFFF' }}>Spyglass AI</div>
-              <div className="text-xs" style={{ color: '#70DA25' }}>● Online · GTM Intelligence</div>
+              <div className="flex items-center gap-1 text-xs" style={{ color: '#70DA25' }}>
+                <span className="inline-block rounded-full flex-shrink-0" style={{ width: 7, height: 7, background: '#70DA25' }} />
+                Online · GTM Intelligence
+              </div>
             </div>
             <button
               onClick={() => setOpen(false)}
-              className="text-xs w-6 h-6 flex items-center justify-center rounded-lg"
-              style={{ background: '#1A1A2E', color: '#5A5A7A' }}
+              className="w-6 h-6 flex items-center justify-center rounded-lg"
+              style={{ background: '#1A1A2E' }}
             >
-              ✕
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5A5A7A" strokeWidth="2.5" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
             </button>
           </div>
 
