@@ -8,6 +8,7 @@ import Dashboard from '@/app/components/modules/Dashboard';
 import GoalsAttainment from '@/app/components/modules/GoalsAttainment';
 import BowtieFunnel from '@/app/components/modules/BowtieFunnel';
 import CrossSell from '@/app/components/modules/CrossSell';
+import Attribution from '@/app/components/modules/Attribution';
 import RecommendedActions from '@/app/components/modules/RecommendedActions';
 import PaidMedia from '@/app/components/modules/PaidMedia';
 import DataFlow from '@/app/components/modules/DataFlow';
@@ -24,6 +25,7 @@ export default function Home() {
           {activeModule === 'goals' && <GoalsAttainment />}
           {activeModule === 'bowtie' && <BowtieFunnel />}
           {activeModule === 'crosssell' && <CrossSell />}
+          {activeModule === 'attribution' && <Attribution />}
           {activeModule === 'recommended' && <RecommendedActions />}
           {activeModule === 'media' && <PaidMedia />}
           {activeModule === 'data' && <DataFlow />}

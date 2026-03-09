@@ -55,9 +55,21 @@ const modules: {
     ),
   },
   {
+    id: 'attribution',
+    label: 'Attribution',
+    tag: 'MOD 4',
+    icon: (active) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+        <path d="M2 17l10 5 10-5" />
+        <path d="M2 12l10 5 10-5" />
+      </svg>
+    ),
+  },
+  {
     id: 'recommended',
     label: 'Recommended Actions',
-    tag: 'MOD 4',
+    tag: 'MOD 5',
     icon: (active) => (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" />
@@ -67,7 +79,7 @@ const modules: {
   {
     id: 'media',
     label: 'Paid Media & Campaigns',
-    tag: 'MOD 5',
+    tag: 'MOD 6',
     icon: (active) => (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -77,7 +89,7 @@ const modules: {
   {
     id: 'data',
     label: 'Data Flow',
-    tag: 'MOD 6',
+    tag: 'MOD 7',
     icon: (active) => (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#2ABAFF' : '#5A5A7A'} strokeWidth="2" strokeLinecap="round">
         <path d="M5 12h14M12 5l7 7-7 7" />

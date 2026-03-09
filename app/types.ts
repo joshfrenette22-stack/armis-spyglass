@@ -1,1 +1,1 @@
-export type Module = 'dashboard' | 'goals' | 'bowtie' | 'crosssell' | 'recommended' | 'media' | 'data';
+export type Module = 'dashboard' | 'goals' | 'bowtie' | 'crosssell' | 'recommended' | 'attribution' | 'media' | 'data';
