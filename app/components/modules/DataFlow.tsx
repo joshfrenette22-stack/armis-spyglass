@@ -322,7 +322,7 @@ export default function DataFlow() {
           <thead>
             <tr style={{ background: tk.cardDark, borderBottom: `1px solid ${tk.divider}` }}>
               {['Source', 'Type', 'Records Synced', 'Status', 'Last Sync', 'Latency', 'Data Quality'].map((h) => (
-                <th key={h} className="px-5 py-3 text-left text-xs font-semibold" style={{ color: tk.t3, letterSpacing: '0.06em' }}>
+                <th key={h} className="px-5 py-3 text-left text-xs font-semibold" style={{ color: tk.t4, letterSpacing: '0.06em' }}>
                   {h}
                 </th>
               ))}
@@ -341,7 +341,7 @@ export default function DataFlow() {
                 <td className="px-5 py-3 font-semibold" style={{ color: tk.t1 }}>
                   <span className="mr-2 inline-flex items-center"><SrcIcon id={src.id} color={src.color} /></span>{src.label}
                 </td>
-                <td className="px-5 py-3 text-xs" style={{ color: tk.t2 }}>{src.type}</td>
+                <td className="px-5 py-3 text-xs" style={{ color: tk.t3 }}>{src.type}</td>
                 <td className="px-5 py-3 font-bold text-xs" style={{ color: src.color }}>{src.records}</td>
                 <td className="px-5 py-3">
                   <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: '#70DA25' }}>
