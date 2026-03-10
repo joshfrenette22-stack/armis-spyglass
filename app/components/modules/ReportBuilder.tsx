@@ -654,116 +654,342 @@ function ReportViewer({ report, regions, dataPoints, onClose, onRefine }: {
   const showRevenue  = dataPoints.length === 0 || dataPoints.includes('revenue');
   const showConv     = dataPoints.length === 0 || dataPoints.includes('conversion');
   const showCampaign = dataPoints.length === 0 || dataPoints.includes('campaign');
+  const regionLabel  = regions.length === 0 ? 'Global' : regions.map(r => r.toUpperCase()).join(', ');
   const filename     = `${report.audienceLabel.replace(/[^a-z0-9]/gi,'-')}-Report-${new Date().toISOString().slice(0,10)}`;
 
   const priorityColor = (p: string) => p === 'critical' ? '#FF4D4D' : p === 'high' ? '#ED8905' : '#2ABAFF';
   const confColor     = report.confidence === 'high' ? '#70DA25' : report.confidence === 'medium' ? '#ED8905' : '#FF4D4D';
 
-  const buildTableRows = () => {
-    const headers = ['Account','Region','Stage', ...(showPipeline?['Pipeline']:[]), ...(showRevenue?['Revenue']:[]), ...(showConv?['Conv %']:[]), ...(showCampaign?['Campaign']:[])];
-    const data    = filtered.map(a => [''+a.account,''+a.region,''+a.stage, ...(showPipeline?['$'+a.pM+'M']:[]), ...(showRevenue?[a.rev?'$'+a.rev+'M':'—']:[]), ...(showConv?[a.conv+'%']:[]), ...(showCampaign?[''+a.campaign]:[])]);
-    return { headers, data };
-  };
-
+  // CSV — includes rep + days-in-stage
   const downloadCSV = () => {
-    const { headers, data } = buildTableRows();
-    const content = [headers, ...data].map(r => r.map(c => `"${c.replace(/"/g,'""')}"`).join(',')).join('\n');
+    const headers = ['Account','Region','Stage','Rep', ...(showPipeline?['Pipeline ($M)']:[]), ...(showRevenue?['Revenue ($M)']:[]), ...(showConv?['Conv %']:[]), ...(showCampaign?['Campaign']:[]), 'Days in Stage','Status'];
+    const data    = filtered.map(a => [a.account, a.region, a.stage, a.rep, ...(showPipeline?[a.pM]:[]), ...(showRevenue?[a.rev||0]:[]), ...(showConv?[a.conv]:[]), ...(showCampaign?[a.campaign]:[]), a.days, a.days>30?'STALLED':a.stage==='Closed Won'?'WON':a.stage==='Negotiation'?'HOT':'Active']);
+    const content = [headers, ...data].map(r => r.map(c => typeof c==='number'?c:`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
     const blob = new Blob([content], { type:'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `${filename}.csv`; a.click();
+    const a = document.createElement('a'); a.href=url; a.download=`${filename}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
 
+  // Excel — 3 sheets: Executive Summary, Pipeline Data, Findings & Actions
   const downloadExcel = async () => {
     const XLSX = (await import('xlsx')).default;
-    const { headers, data } = buildTableRows();
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'GTM Report');
+    const wb   = XLSX.utils.book_new();
+    const dateStr = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+    const allKpis = report.sections.flatMap(s => s.kpis);
+
+    // ── Sheet 1: Executive Summary ──────────────────────────────────────
+    const s1: (string|number)[][] = [
+      [report.title],
+      [`Audience: ${report.audienceLabel}`, '', `Region: ${regionLabel}`, '', `Generated: ${dateStr}`],
+      [`Data Confidence: ${report.confidence.toUpperCase()}  ·  Powered by Gemini AI  ·  Armis Spyglass`],
+      [],
+      ['EXECUTIVE SUMMARY'],
+      [report.executiveSummary],
+      [],
+      ['KEY TAKEAWAYS'],
+      ...report.keyTakeaways.map(t => [`  •  ${t.replace(/^[^\w\s$]/,'').trim()}`]),
+      [],
+      ['KEY METRICS'],
+      ['Metric', 'Value', 'Context / Delta'],
+      ...allKpis.map(k => [k.label, k.value, k.delta||'']),
+      [],
+      ['RECOMMENDED ACTIONS'],
+      ['Priority', 'Action', 'Owner', 'Timeline'],
+      ...report.actions.map(a => [a.priority.toUpperCase(), a.action, a.owner, a.timeline]),
+      ...(report.dataQualityFlags.length>0 ? [[], ['DATA QUALITY NOTES'], ...report.dataQualityFlags.map(f=>[`  ⚠  ${f}`])] : []),
+      [],
+      [`Source: Armis Spyglass  ·  ${dateStr}`],
+    ];
+    const ws1 = XLSX.utils.aoa_to_sheet(s1);
+    ws1['!cols'] = [{wch:30},{wch:20},{wch:28},{wch:14},{wch:26}];
+    ws1['!merges'] = [
+      {s:{r:0,c:0},e:{r:0,c:4}},
+      {s:{r:2,c:0},e:{r:2,c:4}},
+      {s:{r:4,c:0},e:{r:4,c:4}},
+      {s:{r:5,c:0},e:{r:5,c:4}},
+      {s:{r:7,c:0},e:{r:7,c:4}},
+    ];
+    ws1['!rows'] = [{hpt:24},{hpt:15},{hpt:13}];
+    XLSX.utils.book_append_sheet(wb, ws1, 'Executive Summary');
+
+    // ── Sheet 2: Pipeline Data ──────────────────────────────────────────
+    const pHeaders = ['Account','Region','Stage','Rep','Pipeline ($M)','Revenue ($M)','Conv %','Campaign','Days in Stage','Status'];
+    const pRows    = filtered.map(a => [a.account,a.region,a.stage,a.rep,a.pM,a.rev||0,a.conv,a.campaign,a.days, a.days>30?'STALLED':a.stage==='Closed Won'?'WON':a.stage==='Negotiation'?'HOT':'Active']);
+    const ws2 = XLSX.utils.aoa_to_sheet([
+      [`${report.title}  —  Pipeline Data`],
+      [`Generated: ${dateStr}  |  Audience: ${report.audienceLabel}  |  Region: ${regionLabel}  |  ${filtered.length} accounts`],
+      [],
+      pHeaders,
+      ...pRows,
+    ]);
+    ws2['!cols'] = [{wch:24},{wch:8},{wch:16},{wch:13},{wch:13},{wch:13},{wch:9},{wch:26},{wch:15},{wch:10}];
+    ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:1,c:0},e:{r:1,c:9}}];
+    ws2['!rows'] = [{hpt:22},{hpt:14},{hpt:6},{hpt:16}];
+    XLSX.utils.book_append_sheet(wb, ws2, 'Pipeline Data');
+
+    // ── Sheet 3: Findings & Actions ─────────────────────────────────────
+    const s3: (string|number)[][] = [
+      [`${report.title}  —  Findings & Actions`],
+      [`${dateStr}  |  Audience: ${report.audienceLabel}  |  Region: ${regionLabel}`],
+      [],
+    ];
+    report.sections.forEach(sec => {
+      s3.push([sec.title.toUpperCase()]);
+      s3.push([sec.narrative]);
+      s3.push([]);
+      s3.push(['KEY FINDINGS']);
+      sec.findings.forEach(f => s3.push([`  →  ${f.replace(/^[^\w\s$→]/,'').trim()}`]));
+      s3.push([]);
+    });
+    s3.push(['RECOMMENDED ACTIONS']);
+    s3.push(['Priority','Action','Owner','Timeline']);
+    report.actions.forEach(a => s3.push([a.priority.toUpperCase(), a.action, a.owner, a.timeline]));
+    const ws3 = XLSX.utils.aoa_to_sheet(s3);
+    ws3['!cols'] = [{wch:14},{wch:65},{wch:26},{wch:20}];
+    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}}];
+    ws3['!rows'] = [{hpt:22},{hpt:14}];
+    XLSX.utils.book_append_sheet(wb, ws3, 'Findings & Actions');
+
     XLSX.writeFile(wb, `${filename}.xlsx`);
   };
 
+  // PDF — cover page + exec summary + section pages + actions page
   const downloadPDF = async () => {
     const { default: jsPDF } = await import('jspdf');
     const { default: autoTable } = await import('jspdf-autotable');
     const doc = new jsPDF({ orientation: 'landscape' });
+    const W = 297, H = 210;
+    const dateStr = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 
-    // Header band
-    doc.setFillColor(78, 22, 131);
-    doc.rect(0, 0, 297, 22, 'F');
-    doc.setTextColor(255,255,255);
-    doc.setFontSize(14); doc.setFont('helvetica','bold');
-    doc.text(report.title, 14, 14);
-    doc.setFontSize(9); doc.setFont('helvetica','normal');
-    doc.text(`Audience: ${report.audienceLabel}  ·  ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}  ·  Data confidence: ${report.confidence.toUpperCase()}`, 14, 20);
+    // Color helpers
+    type RGB = [number,number,number];
+    const PURPLE:    RGB = [78,22,131];
+    const PURPLEMID: RGB = [123,19,232];
+    const CYAN:      RGB = [42,186,255];
+    const GREEN:     RGB = [112,218,37];
+    const ORANGE:    RGB = [237,137,5];
+    const RED:       RGB = [220,50,50];
+    const DARKBG:    RGB = [10,5,30];
+    const WHITE:     RGB = [255,255,255];
+    const LIGHTBG:   RGB = [248,245,255];
+    const MIDTEXT:   RGB = [80,70,110];
+    const LIGHTBDR:  RGB = [220,210,240];
+    const tc = (c:RGB) => doc.setTextColor(c[0],c[1],c[2]);
+    const fc = (c:RGB) => doc.setFillColor(c[0],c[1],c[2]);
+    const dc = (c:RGB) => doc.setDrawColor(c[0],c[1],c[2]);
 
-    // Executive summary
-    doc.setTextColor(30,30,60);
-    doc.setFontSize(11); doc.setFont('helvetica','bold');
-    doc.text('Executive Summary', 14, 32);
-    doc.setFontSize(9); doc.setFont('helvetica','normal');
-    doc.setTextColor(60,60,80);
-    const lines = doc.splitTextToSize(report.executiveSummary, 269);
-    doc.text(lines, 14, 38);
+    // ── PAGE 1: COVER ────────────────────────────────────────────────────
+    fc(DARKBG); doc.rect(0,0,W,H,'F');
 
-    let y = 38 + lines.length * 4.5 + 6;
+    // Left purple strip
+    fc(PURPLE); doc.rect(0,0,72,H,'F');
+    // Dot grid on strip
+    doc.setFillColor(255,255,255); doc.setDrawColor(255,255,255); doc.setLineWidth(0.05);
+    for (let x=10;x<70;x+=11) for (let y=10;y<H;y+=11) { doc.setFillColor(255,255,255); doc.circle(x,y,0.35,'F'); }
 
-    // Key takeaways
-    doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(30,30,60);
-    doc.text('Key Takeaways', 14, y); y += 5;
-    doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,80);
-    report.keyTakeaways.forEach(t => { doc.text(`• ${t}`, 16, y); y += 5; });
-    y += 4;
+    // Logo box on strip
+    fc([100,40,180]); doc.roundedRect(18,20,36,36,4,4,'F');
+    tc(WHITE); doc.setFontSize(22); doc.setFont('helvetica','bold');
+    doc.text('AS',36,41,{align:'center'});
+    tc(WHITE); doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.text('ARMIS',36,60,{align:'center'});
+    tc([180,150,220]); doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.text('SPYGLASS',36,67,{align:'center'});
+    dc([100,60,160]); doc.setLineWidth(0.3); doc.line(20,74,52,74);
+    tc([150,120,200]); doc.setFontSize(7.5); doc.text('Intelligence',36,81,{align:'center'});
+    doc.text('Reports',36,87,{align:'center'});
 
-    // Sections
-    for (const sec of report.sections) {
-      if (y > 175) { doc.addPage(); y = 14; }
-      doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(78,22,131);
-      doc.text(sec.title, 14, y); y += 5;
-      doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,80);
-      const secLines = doc.splitTextToSize(sec.narrative, 269);
-      doc.text(secLines, 14, y); y += secLines.length * 4.5 + 3;
+    // Audience color badge
+    const aHex = report.audienceColor;
+    const aR=parseInt(aHex.slice(1,3),16), aG=parseInt(aHex.slice(3,5),16), aB=parseInt(aHex.slice(5,7),16);
+    fc([aR,aG,aB]); doc.roundedRect(82,20,46,9,2,2,'F');
+    tc(WHITE); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+    doc.text(report.audienceLabel.toUpperCase(),105,26,{align:'center'});
 
-      // KPIs as inline text
-      const kpiText = sec.kpis.map(k => `${k.label}: ${k.value}${k.delta ? ` (${k.delta})` : ''}`).join('   |   ');
-      const kpiLines = doc.splitTextToSize(kpiText, 269);
-      doc.setTextColor(78,22,131); doc.setFont('helvetica','bold');
-      doc.text(kpiLines, 14, y); y += kpiLines.length * 4.5 + 2;
+    // Confidence pill
+    const confRgb: RGB = report.confidence==='high'?GREEN:report.confidence==='medium'?ORANGE:RED;
+    fc(confRgb); doc.circle(136,24.5,3,'F');
+    tc(confRgb); doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text(`${report.confidence.toUpperCase()} CONFIDENCE`,142,25.5);
 
-      // Findings
-      doc.setFont('helvetica','normal'); doc.setTextColor(60,60,80);
-      sec.findings.forEach(f => { if (y > 185) { doc.addPage(); y = 14; } doc.text(`→ ${f}`, 16, y); y += 4.5; });
-      y += 4;
+    // Title
+    tc(WHITE); doc.setFontSize(22); doc.setFont('helvetica','bold');
+    const tLines = doc.splitTextToSize(report.title,200);
+    doc.text(tLines,82,50);
+    let cy = 50 + tLines.length*9 + 2;
+
+    // Metadata
+    tc([160,140,200]); doc.setFontSize(8.5); doc.setFont('helvetica','normal');
+    doc.text(`Audience: ${report.audienceLabel}  ·  Region: ${regionLabel}  ·  ${dateStr}`,82,cy);
+    cy += 5;
+
+    // Rule
+    dc([80,40,120]); doc.setLineWidth(0.3); doc.line(82,cy+2,W-14,cy+2); cy+=10;
+
+    // Key metrics
+    const coverKpis = (report.sections[0]?.kpis??[]).slice(0,4);
+    if(coverKpis.length>0){
+      tc([160,140,200]); doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.text('KEY METRICS',82,cy); cy+=6;
+      const sw = 200/coverKpis.length;
+      coverKpis.forEach((k,i)=>{
+        const kx=82+i*sw;
+        tc(WHITE); doc.setFontSize(16); doc.setFont('helvetica','bold'); doc.text(k.value,kx,cy+8);
+        tc([160,140,200]); doc.setFontSize(6.5); doc.setFont('helvetica','normal'); doc.text(k.label.toUpperCase(),kx,cy+13);
+        if(k.delta){tc(k.positive===true?GREEN:k.positive===false?RED:[140,120,180]);doc.setFontSize(6.5);doc.text(k.delta,kx,cy+18);}
+      });
+      cy+=26;
     }
 
-    // Recommended actions
-    doc.addPage();
-    doc.setFillColor(78,22,131); doc.rect(0, 0, 297, 16, 'F');
-    doc.setTextColor(255,255,255); doc.setFontSize(13); doc.setFont('helvetica','bold');
-    doc.text('Recommended Actions', 14, 11);
-    autoTable(doc, {
-      head: [['Priority','Action','Owner','Timeline']],
-      body: report.actions.map(a => [a.priority.toUpperCase(), a.action, a.owner, a.timeline]),
-      startY: 22,
-      styles: { fontSize: 9, cellPadding: 3 },
-      headStyles: { fillColor: [78,22,131], textColor:255, fontStyle:'bold' },
-      columnStyles: { 0: { cellWidth:22 }, 3: { cellWidth:28 } },
-      alternateRowStyles: { fillColor: [245,240,252] },
-      didParseCell: (d) => {
-        if (d.column.index === 0 && d.section === 'body') {
-          const v = String(d.cell.raw);
+    dc([80,40,120]); doc.setLineWidth(0.3); doc.line(82,cy,W-14,cy); cy+=7;
+    tc([100,80,140]); doc.setFontSize(7.5); doc.setFont('helvetica','italic');
+    doc.text('Generated by Gemini AI · Armis Spyglass Intelligence Platform',82,cy);
+
+    // Bottom bar
+    fc(PURPLE); doc.rect(0,H-11,W,11,'F');
+    tc([180,150,220]); doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text('ARMIS SPYGLASS  ·  CONFIDENTIAL  ·  DO NOT DISTRIBUTE',W/2,H-5,{align:'center'});
+
+    // ── Page header/footer helper ────────────────────────────────────────
+    const chrome = (label:string) => {
+      fc(PURPLE); doc.rect(0,0,W,10,'F');
+      tc(WHITE); doc.setFontSize(7); doc.setFont('helvetica','bold');
+      doc.text(`ARMIS SPYGLASS  ·  ${report.audienceLabel.toUpperCase()} REPORT`,14,6.5);
+      tc([180,150,220]); doc.setFont('helvetica','normal'); doc.text(label,W-14,6.5,{align:'right'});
+      fc(DARKBG); doc.rect(0,H-8,W,8,'F');
+      tc([80,60,120]); doc.setFontSize(6.5);
+      doc.text(report.title,14,H-4);
+      doc.text(`${dateStr}  ·  Confidential`,W-14,H-4,{align:'right'});
+    };
+
+    // ── PAGE 2: EXECUTIVE SUMMARY ────────────────────────────────────────
+    doc.addPage(); chrome('EXECUTIVE SUMMARY');
+
+    // Title bar
+    fc(LIGHTBG); doc.rect(0,10,W,20,'F');
+    dc(LIGHTBDR); doc.setLineWidth(0.3); doc.line(0,30,W,30);
+    fc(PURPLEMID); doc.rect(0,10,4,20,'F');
+    tc(PURPLE); doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.text('Executive Summary',14,23);
+    tc(MIDTEXT); doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.text(`${report.audienceLabel}  ·  ${regionLabel}`,14,29);
+
+    // Summary box
+    const sumLines = doc.splitTextToSize(report.executiveSummary,W-28);
+    const sumH = sumLines.length*4.8+12;
+    fc(LIGHTBG); dc(LIGHTBDR); doc.setLineWidth(0.3); doc.roundedRect(14,36,W-28,sumH,2,2,'FD');
+    tc(MIDTEXT); doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.text(sumLines,20,43);
+
+    let y2 = 36+sumH+8;
+
+    // Key takeaways
+    tc(PURPLE); doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.text('KEY TAKEAWAYS',14,y2); y2+=7;
+    report.keyTakeaways.forEach(t=>{
+      const clean = t.replace(/^[^\w\s$]/,'').trim();
+      const tw = doc.splitTextToSize(clean,W-38);
+      const th = tw.length*5+5;
+      fc(PURPLEMID); doc.rect(14,y2-2,2.5,th,'F');
+      fc(LIGHTBG); doc.rect(17,y2-2,W-31,th,'F');
+      tc([50,30,90]); doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.text(tw,21,y2+2.5);
+      y2+=th+3;
+    });
+
+    // Quality flags
+    if(report.dataQualityFlags.length>0 && y2<H-25){
+      y2+=4;
+      const fh=report.dataQualityFlags.length*5+12;
+      fc([255,250,240]); dc(ORANGE); doc.setLineWidth(0.3); doc.roundedRect(14,y2,W-28,fh,2,2,'FD');
+      fc(ORANGE); doc.rect(14,y2,3,fh,'F');
+      tc(ORANGE); doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.text('DATA QUALITY NOTES',22,y2+7);
+      tc(MIDTEXT); doc.setFont('helvetica','normal');
+      report.dataQualityFlags.forEach((f,i)=>doc.text(`•  ${f}`,22,y2+13+i*5));
+    }
+
+    // ── PAGES 3+: SECTIONS ───────────────────────────────────────────────
+    report.sections.forEach((sec,si)=>{
+      doc.addPage(); chrome(`SECTION ${si+1} OF ${report.sections.length}`);
+
+      // Section header band
+      fc(PURPLE); doc.rect(0,10,W,22,'F');
+      tc([180,150,220]); doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.text(`0${si+1}`,14,20);
+      tc(WHITE); doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.text(sec.title,24,20);
+      tc([160,130,200]); doc.setFontSize(7.5); doc.setFont('helvetica','normal'); doc.text(report.audienceLabel,24,27);
+
+      let sy=40;
+
+      // Narrative
+      const narL = doc.splitTextToSize(sec.narrative,W-30);
+      const narH = narL.length*4.8+12;
+      fc(LIGHTBG); dc(LIGHTBDR); doc.setLineWidth(0.3); doc.roundedRect(14,sy,W-28,narH,2,2,'FD');
+      tc(MIDTEXT); doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.text(narL,20,sy+7);
+      sy+=narH+8;
+
+      // KPI boxes
+      const kN=sec.kpis.length;
+      const kW=Math.min(64,(W-28-4*(kN-1))/kN);
+      const kH=30;
+      sec.kpis.forEach((k,ki)=>{
+        const kx=14+ki*(kW+4);
+        fc([250,247,255]); dc(LIGHTBDR); doc.setLineWidth(0.3); doc.roundedRect(kx,sy,kW,kH,2,2,'FD');
+        // top accent bar
+        fc([...PURPLE]); doc.roundedRect(kx,sy,kW,3,2,2,'F');
+        tc([120,100,160]); doc.setFontSize(6.5); doc.setFont('helvetica','bold');
+        const lbl=doc.splitTextToSize(k.label.toUpperCase(),kW-6);
+        doc.text(lbl,kx+4,sy+8);
+        tc(PURPLE); doc.setFontSize(15); doc.setFont('helvetica','bold'); doc.text(k.value,kx+4,sy+20);
+        if(k.delta){
+          tc(k.positive===true?GREEN:k.positive===false?RED:MIDTEXT);
+          doc.setFontSize(6.5); doc.setFont('helvetica','normal');
+          doc.text(k.delta,kx+4,sy+27);
+        }
+      });
+      sy+=kH+10;
+
+      // Findings
+      if(sy<H-20){
+        tc(PURPLE); doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.text('KEY FINDINGS',14,sy); sy+=6;
+        sec.findings.forEach(f=>{
+          if(sy>H-16) return;
+          const clean = f.replace(/^[^\w\s$→]/,'').trim();
+          const fl=doc.splitTextToSize(clean,W-38);
+          const fh=fl.length*4.6+5;
+          fc([250,247,255]); doc.rect(14,sy-1,W-28,fh,'F');
+          fc(CYAN); doc.rect(14,sy-1,2.5,fh,'F');
+          tc(MIDTEXT); doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.text(fl,20,sy+2.5);
+          sy+=fh+2;
+        });
+      }
+    });
+
+    // ── ACTIONS PAGE ─────────────────────────────────────────────────────
+    doc.addPage(); chrome('RECOMMENDED ACTIONS');
+    fc(PURPLE); doc.rect(0,10,W,22,'F');
+    tc(WHITE); doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.text('Recommended Actions',14,24);
+    tc([180,150,220]); doc.setFontSize(8); doc.setFont('helvetica','normal');
+    doc.text(`AI-Generated  ·  ${report.audienceLabel} Audience  ·  ${report.actions.length} prioritized actions`,14,30);
+
+    autoTable(doc,{
+      head:[['Priority','Action','Owner','Timeline']],
+      body: report.actions.map(a=>[a.priority.toUpperCase(),a.action,a.owner,a.timeline]),
+      startY: 37,
+      margin:{left:14,right:14},
+      styles:{fontSize:9,cellPadding:{top:5,right:6,bottom:5,left:6},lineColor:[220,210,240],lineWidth:0.3,textColor:[60,40,100]},
+      headStyles:{fillColor:[78,22,131],textColor:255,fontStyle:'bold',fontSize:8.5},
+      columnStyles:{0:{cellWidth:24,fontStyle:'bold'},1:{cellWidth:157},2:{cellWidth:52},3:{cellWidth:32}},
+      alternateRowStyles:{fillColor:[248,245,255]},
+      didParseCell:(d)=>{
+        if(d.column.index===0 && d.section==='body'){
+          const v=String(d.cell.raw);
           d.cell.styles.textColor = v==='CRITICAL'?[220,50,50]:v==='HIGH'?[180,100,0]:[30,100,180];
-          d.cell.styles.fontStyle = 'bold';
+          d.cell.styles.fillColor = v==='CRITICAL'?[255,245,245]:v==='HIGH'?[255,248,235]:[240,248,255];
         }
       },
     });
 
-    // Data flags
-    if (report.dataQualityFlags.length > 0) {
-      const finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable?.finalY ?? 200;
-      doc.setFontSize(8); doc.setTextColor(120,120,140); doc.setFont('helvetica','italic');
-      doc.text('Data Quality Notes:', 14, finalY + 8);
-      report.dataQualityFlags.forEach((f, i) => doc.text(`• ${f}`, 16, finalY + 13 + i * 4.5));
+    // Source note
+    const lastY = (doc as unknown as {lastAutoTable:{finalY:number}}).lastAutoTable?.finalY ?? 175;
+    if(lastY<H-28){
+      dc(LIGHTBDR); doc.setLineWidth(0.3); doc.line(14,lastY+8,W-14,lastY+8);
+      tc([100,80,140]); doc.setFontSize(7); doc.setFont('helvetica','bold'); doc.text('DATA SOURCES & METHODOLOGY',14,lastY+14);
+      tc([130,110,170]); doc.setFont('helvetica','normal');
+      doc.text('Pipeline: Armis Spyglass CRM Intelligence  ·  Campaigns: Marketing Ops / 6sense / LinkedIn  ·  All metrics pre-computed by data engine before AI narrative applied',14,lastY+20);
+      if(report.dataQualityFlags.length>0) doc.text(`Quality notes: ${report.dataQualityFlags.join('  ·  ')}`,14,lastY+26);
     }
 
     doc.save(`${filename}.pdf`);
