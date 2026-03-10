@@ -27,7 +27,7 @@ export default function Home() {
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('armis-theme');
-    const visited = localStorage.getItem('armis-visited');
+    const visited = sessionStorage.getItem('armis-visited');
     setHasTheme(!!savedTheme);
     // Only show welcome animation on desktop/laptop (≥ 769px)
     const isDesktop = window.innerWidth >= 769;
@@ -35,7 +35,7 @@ export default function Home() {
       setShowWelcome(true);
     } else if (!visited) {
       // Mobile: skip animation, just mark visited
-      localStorage.setItem('armis-visited', '1');
+      sessionStorage.setItem('armis-visited', '1');
     }
   }, []);
 
@@ -45,7 +45,7 @@ export default function Home() {
         <WelcomeScreen
           onComplete={() => {
             setShowWelcome(false);
-            localStorage.setItem('armis-visited', '1');
+            sessionStorage.setItem('armis-visited', '1');
           }}
           hasTheme={hasTheme}
         />
