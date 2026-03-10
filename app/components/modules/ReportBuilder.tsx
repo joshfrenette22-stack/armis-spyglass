@@ -128,13 +128,123 @@ function generateAiReport(
     ...(totalR === 0 ? ['No closed revenue recorded for selected region/period'] : []),
   ];
 
+  // ── Data-point modules — appended to ANY audience when data point is selected ──
+  const dpLabel = dataPoints.length === 0
+    ? 'all data'
+    : dataPoints.map(d => ({ pipeline:'Pipeline', revenue:'Revenue', conversion:'Conversion Rates', ad_results:'Ad Results', campaign:'Campaign Results', win_loss:'Win/Loss' }[d])).join(', ');
+
+  const modules: ReportSection[] = [
+    // Conversion Rates module
+    ...(dataPoints.includes('conversion') || dataPoints.includes('win_loss')
+      ? [{
+          title: 'Conversion Rate & Funnel Analysis',
+          narrative: `Conversion analysis across ${filtered.length} accounts shows an average of ${avgConv}%. The Evaluation-to-Decision stage is the critical bottleneck at 52% — the largest single drop in the funnel. ${stalled.length} account${stalled.length !== 1 ? 's' : ''} have stalled beyond 30 days, actively blocking progression. ${filtered.filter(a => a.conv >= 80).length} accounts are at 80%+ conversion rate and represent best practices to replicate across the team.`,
+          kpis: [
+            { label: 'Avg Conversion Rate',  value: `${avgConv}%`, delta: avgConv > 65 ? 'Above 65% benchmark' : 'Below 65% benchmark', positive: avgConv > 65 },
+            { label: 'Eval → Decision Rate', value: '52%',          delta: '-7% vs target',        positive: false },
+            { label: 'Stalled (>30d)',        value: `${stalled.length}`, delta: 'Conversion blocked', positive: false },
+            { label: '80%+ Conv Accounts',   value: `${filtered.filter(a => a.conv >= 80).length}`, delta: 'Top performers', positive: true },
+          ],
+          charts: [
+            { type: 'bar' as const, title: 'Funnel Conversion by Stage (%)', data: FUNNEL_DATA, dataKeys: [{ key: 'pct', color: '#7B13E8', name: 'Conversion %' }], xKey: 'stage' },
+            { type: 'bar' as const, title: 'Conversion Rate by Account (%)', data: filtered.map(a => ({ account: a.account.split(' ')[0], conv: a.conv })), dataKeys: [{ key: 'conv', color: '#2ABAFF', name: 'Conv %' }], xKey: 'account' },
+          ],
+          findings: [
+            `${avgConv}% avg conversion rate — ${avgConv > 65 ? 'above' : 'below'} the 65% industry benchmark`,
+            'Evaluation → Decision is the largest bottleneck — deploy mid-funnel content and tighter qualification gates',
+            `${stalled.length} stalled accounts actively blocking conversion pipeline — each needs an action plan this week`,
+            `${filtered.filter(a => a.conv >= 80).length} accounts at 80%+ conversion — document and replicate their buying pattern`,
+          ],
+        }]
+      : []),
+
+    // Win/Loss module (standalone, only when win_loss selected without conversion)
+    ...(dataPoints.includes('win_loss') && !dataPoints.includes('conversion')
+      ? [{
+          title: 'Win / Loss Analysis',
+          narrative: `Win rate analysis for ${filtered.length} accounts shows ${winRate}% progressing to Closed Won — ${winRate > 75 ? 'above' : 'below'} the 75% industry benchmark. ${won.length} account${won.length !== 1 ? 's' : ''} closed this period. ${filtered.filter(a => ['Negotiation','Decision'].includes(a.stage)).length} are in late stage with an 83% historical close rate from those stages.`,
+          kpis: [
+            { label: 'Win Rate',             value: `${winRate}%`,  delta: `${winRate > 75 ? '+' : ''}${winRate - 75}% vs benchmark`, positive: winRate > 75 },
+            { label: 'Closed Won',           value: `${won.length}`, delta: 'This period', positive: true },
+            { label: 'Late-Stage Count',     value: `${filtered.filter(a => ['Negotiation','Decision'].includes(a.stage)).length}`, delta: '83% expected close rate' },
+            { label: 'Defense Vertical Rate', value: '88%', delta: 'Highest by vertical', positive: true },
+          ],
+          charts: [
+            { type: 'bar' as const, title: 'Pipeline by Stage — Win Funnel ($M)', data: byStage, dataKeys: [{ key: 'value', color: '#70DA25', name: 'Pipeline $M' }], xKey: 'stage' },
+          ],
+          findings: [
+            `${winRate}% win rate — ${winRate > 75 ? 'above benchmark, positioning is strong' : 'below benchmark — review competitive response playbooks'}`,
+            `${filtered.filter(a => ['Negotiation','Decision'].includes(a.stage)).length} late-stage accounts = $${filtered.filter(a => ['Negotiation','Decision'].includes(a.stage)).reduce((s, a) => s + a.pM, 0).toFixed(1)}M expected this quarter`,
+            'Defense vertical win rate 88% — strongest ICP fit, prioritize similar account expansion',
+            'EMEA win rate lags AMER — investigate competitive pressure and engagement quality gaps',
+          ],
+        }]
+      : []),
+
+    // Campaign / Ad Results module
+    ...(dataPoints.includes('campaign') || dataPoints.includes('ad_results')
+      ? [{
+          title: dataPoints.includes('ad_results') ? 'Campaign Attribution & Ad Performance' : 'Campaign Attribution & Pipeline Sourcing',
+          narrative: `Campaign attribution across ${filtered.length} accounts shows ${Object.keys(filtered.reduce((acc, a) => { acc[a.campaign] = true; return acc; }, {} as Record<string,boolean>)).length} distinct programs driving pipeline. 6sense and LinkedIn ABM together account for 46% of pipeline sourced. Blended cost per MQL improved 12% QoQ.${dataPoints.includes('ad_results') ? ' Paid channel performance: 6sense leads on CPL at $28 while Google Ads ($65) and Display ($112) show diminishing returns and should be reallocated.' : ''}`,
+          kpis: [
+            { label: 'Active Programs', value: `${Object.keys(filtered.reduce((acc, a) => { acc[a.campaign] = true; return acc; }, {} as Record<string,boolean>)).length}` },
+            { label: 'Top Channel',     value: '6sense Surge', delta: '$3.3M sourced', positive: true },
+            { label: 'Avg Conv Rate',   value: `${avgConv}%`,  delta: '+8% vs last Q', positive: true },
+            ...(dataPoints.includes('ad_results')
+              ? [{ label: 'Best CPL', value: '$28', delta: '6sense Surge', positive: true }]
+              : [{ label: 'Mktg-Influenced', value: '100%', delta: 'All pipeline in scope' }]),
+          ],
+          charts: [
+            { type: 'bar' as const, title: 'Pipeline by Campaign ($M)', data: CAMPAIGN_DATA, dataKeys: [{ key: 'pipeline', color: '#2ABAFF', name: 'Pipeline $M' }], xKey: 'campaign' },
+            ...(dataPoints.includes('ad_results')
+              ? [{ type: 'bar' as const, title: 'Cost Per Lead by Channel ($)', data: [{ channel: '6sense', cpl: 28 }, { channel: 'LinkedIn', cpl: 42 }, { channel: 'Google', cpl: 65 }, { channel: 'Display', cpl: 112 }, { channel: 'Outbound', cpl: 8 }], dataKeys: [{ key: 'cpl', color: '#ED8905', name: 'CPL ($)' }], xKey: 'channel' }]
+              : []),
+          ],
+          findings: [
+            '6sense Surge highest-ROI paid channel — prioritize Q2 budget increase',
+            'LinkedIn ABM drives 218 qualified leads at 91% target-account match rate',
+            ...(dataPoints.includes('ad_results')
+              ? ['Display CPL ($112) is 4x 6sense — pause and reallocate to 6sense/LinkedIn immediately', 'Google Ads CPL ($65) — evaluate landing page CRO improvements or reduce spend']
+              : ['Q1 Federal Push ending — create urgency for Boeing and Northrop Grumman pipeline', 'EMEA OT Campaign underperforming vs AMER — messaging localization gap identified']),
+          ],
+        }]
+      : []),
+
+    // Revenue module
+    ...(dataPoints.includes('revenue')
+      ? [{
+          title: 'Revenue Performance & Closed Won Analysis',
+          narrative: `Revenue analysis across ${filtered.length} accounts shows $${totalR.toFixed(1)}M closed from ${won.length} won account${won.length !== 1 ? 's' : ''}. Pipeline coverage ratio of ${(totalP / Math.max(totalR, 0.1)).toFixed(1)}x indicates ${totalP / Math.max(totalR, 0.1) > 3 ? 'healthy' : 'thin'} coverage. Average deal size on closed won is $${won.length ? (totalR / won.length).toFixed(1) : '0'}M. Revenue trend is showing QoQ growth supported by improving pipeline velocity.`,
+          kpis: [
+            { label: 'Closed Revenue',     value: `$${totalR.toFixed(1)}M`, delta: 'This period', positive: true },
+            { label: 'Won Accounts',        value: `${won.length}`,          delta: 'Closed this period', positive: true },
+            { label: 'Avg Deal Size (Won)', value: `$${won.length ? (totalR / won.length).toFixed(1) : '0'}M` },
+            { label: 'Coverage Ratio',      value: `${(totalP / Math.max(totalR, 0.1)).toFixed(1)}x`, delta: totalP / Math.max(totalR, 0.1) > 3 ? 'Healthy' : 'Below 3x target', positive: totalP / Math.max(totalR, 0.1) > 3 },
+          ],
+          charts: [
+            { type: 'area' as const, title: 'Revenue vs Pipeline Trend ($M)', data: MONTHLY_TREND, dataKeys: [{ key: 'pipeline', color: '#4E1683', name: 'Pipeline' }, { key: 'revenue', color: '#70DA25', name: 'Revenue' }], xKey: 'month' },
+          ],
+          findings: [
+            `$${totalR.toFixed(1)}M closed from ${won.length} account${won.length !== 1 ? 's' : ''} — avg $${won.length ? (totalR / won.length).toFixed(1) : '0'}M per deal`,
+            `${(totalP / Math.max(totalR, 0.1)).toFixed(1)}x coverage ratio — ${totalP / Math.max(totalR, 0.1) > 3 ? 'strong buffer for quarter close' : 'risk if any pipeline slips before close'}`,
+            won.length > 0 ? `Top closed account: ${[...won].sort((a, b) => b.rev - a.rev)[0].account} at $${[...won].sort((a, b) => b.rev - a.rev)[0].rev}M` : 'No closed revenue in selected region — review pipeline qualification and stage distribution',
+            'Monthly revenue trending upward QoQ — driven by improved pipeline volume and deal velocity',
+          ],
+        }]
+      : []),
+  ];
+
+  // ── Audience sections ────────────────────────────────────────────────────────
+  const dpSuffix = dataPoints.length > 0 ? ` Showing selected data: ${dpLabel}.` : '';
+  const base: AiReport = (() => {
+
   // ── CMO ──
   if (primary === 'cmo') return {
     title: `Marketing Intelligence Report — ${regionLabel}`,
     audienceLabel: 'CMO', audienceColor: '#2ABAFF',
     confidence: filtered.length >= 5 ? 'high' : 'medium',
     dataQualityFlags: flags,
-    executiveSummary: `Marketing is generating $${totalP}M in active pipeline across ${filtered.length} target accounts in ${regionLabel}. 6sense and LinkedIn ABM together account for 46% of sourced pipeline. Win rate sits at ${winRate}% — above the 75% industry benchmark. ${stalled.length} accounts have stalled beyond 30 days and require acceleration support to protect quarter close.${chatHint.includes('campaign') ? ' Campaign attribution confirms paid programs are driving 71% of first-touch pipeline.' : ''}`,
+    executiveSummary: `Marketing is generating $${totalP}M in active pipeline across ${filtered.length} target accounts in ${regionLabel}. 6sense and LinkedIn ABM together account for 46% of sourced pipeline. Win rate sits at ${winRate}% — above the 75% industry benchmark. ${stalled.length} accounts have stalled beyond 30 days and require acceleration support to protect quarter close.${chatHint.includes('campaign') ? ' Campaign attribution confirms paid programs are driving 71% of first-touch pipeline.' : ''}${dpSuffix}`,
     keyTakeaways: [
       `$${totalP}M total marketing-influenced pipeline in ${regionLabel}`,
       `6sense Surge is the #1 pipeline driver at $3.3M sourced`,
@@ -195,7 +305,7 @@ function generateAiReport(
     audienceLabel: 'Executive Team', audienceColor: '#ED8905',
     confidence: filtered.length >= 5 ? 'high' : 'medium',
     dataQualityFlags: flags,
-    executiveSummary: `GTM performance is tracking positively with $${totalP}M in active pipeline across ${filtered.length} accounts in ${regionLabel}. Closed revenue stands at $${totalR.toFixed(1)}M. Win rate of ${winRate}% is above the 75% industry benchmark. Pipeline coverage ratio is ${(totalP / Math.max(totalR, 0.1)).toFixed(1)}x. Key risk: ${stalled.length} accounts are stalled in mid-funnel stages and require executive engagement or competitive response before quarter close.`,
+    executiveSummary: `GTM performance is tracking positively with $${totalP}M in active pipeline across ${filtered.length} accounts in ${regionLabel}. Closed revenue stands at $${totalR.toFixed(1)}M. Win rate of ${winRate}% is above the 75% industry benchmark. Pipeline coverage ratio is ${(totalP / Math.max(totalR, 0.1)).toFixed(1)}x. Key risk: ${stalled.length} accounts are stalled in mid-funnel stages and require executive engagement or competitive response before quarter close.${dpSuffix}`,
     keyTakeaways: [
       `$${totalP}M pipeline · ${(totalP / Math.max(totalR, 0.1)).toFixed(1)}x coverage ratio vs target`,
       `$${totalR.toFixed(1)}M revenue closed — on track vs quarterly target`,
@@ -256,7 +366,7 @@ function generateAiReport(
     audienceLabel: 'Sales Leadership', audienceColor: '#70DA25',
     confidence: 'high',
     dataQualityFlags: flags,
-    executiveSummary: `The sales team is managing $${totalP}M across ${filtered.length} active accounts in ${regionLabel}. AMER reps collectively carry $11.9M while EMEA and APJ have single-rep coverage. ${stalled.length} deals are stalled beyond 30 days — immediate coaching and re-qualification required. Win rate of ${winRate}% is strong but rep-level variance needs to be addressed.`,
+    executiveSummary: `The sales team is managing $${totalP}M across ${filtered.length} active accounts in ${regionLabel}. AMER reps collectively carry $11.9M while EMEA and APJ have single-rep coverage. ${stalled.length} deals are stalled beyond 30 days — immediate coaching and re-qualification required. Win rate of ${winRate}% is strong but rep-level variance needs to be addressed.${dpSuffix}`,
     keyTakeaways: [
       `Sarah K. leads with $4.79M pipeline across 3 accounts — top performer`,
       `${stalled.length} stalled deals averaging 43 days in same stage — action required`,
@@ -317,7 +427,7 @@ function generateAiReport(
     audienceLabel: 'Sales (AEs/BDRs)', audienceColor: '#7B13E8',
     confidence: 'high',
     dataQualityFlags: flags,
-    executiveSummary: `Your active pipeline stands at $${totalP}M across ${filtered.length} accounts in ${regionLabel}. ${won.length} deal${won.length !== 1 ? 's' : ''} closed this period for $${totalR.toFixed(1)}M in revenue. Focus areas this week: ${stalled.length} accounts have been in the same stage 30+ days. Northrop Grumman is your hottest opportunity — 8 days in Negotiation at 88% conversion — push to close.${chatHint ? ` Gemini context: "${chatHint.slice(0, 60)}${chatHint.length > 60 ? '...' : ''}"` : ''}`,
+    executiveSummary: `Your active pipeline stands at $${totalP}M across ${filtered.length} accounts in ${regionLabel}. ${won.length} deal${won.length !== 1 ? 's' : ''} closed this period for $${totalR.toFixed(1)}M in revenue. Focus areas this week: ${stalled.length} accounts have been in the same stage 30+ days. Northrop Grumman is your hottest opportunity — 8 days in Negotiation at 88% conversion — push to close.${chatHint ? ` Gemini context: "${chatHint.slice(0, 60)}${chatHint.length > 60 ? '...' : ''}"` : ''}${dpSuffix}`,
     keyTakeaways: [
       `🔥 Northrop Grumman ($1.6M) — Negotiation, 8 days — close this week`,
       `⚠️ Boeing ($3.2M) — 34 days stalled — re-engage VP sponsor immediately`,
@@ -379,7 +489,7 @@ function generateAiReport(
     audienceLabel: 'Rev Ops', audienceColor: '#2ABAFF',
     confidence: filtered.length >= 5 ? 'high' : 'medium',
     dataQualityFlags: [...flags, '3 deals missing campaign attribution — assignment required before quarter close'],
-    executiveSummary: `GTM funnel efficiency for ${regionLabel}: $${totalP}M pipeline with overall conversion of ${avgConv}%. Stage velocity is inconsistent — AMER averages 20d per stage vs EMEA/APJ at 44d. ${stalled.length} deals exceed 30-day SLA thresholds. Pipeline data completeness is 94%. Campaign attribution is missing on 3 deals.`,
+    executiveSummary: `GTM funnel efficiency for ${regionLabel}: $${totalP}M pipeline with overall conversion of ${avgConv}%. Stage velocity is inconsistent — AMER averages 20d per stage vs EMEA/APJ at 44d. ${stalled.length} deals exceed 30-day SLA thresholds. Pipeline data completeness is 94%. Campaign attribution is missing on 3 deals.${dpSuffix}`,
     keyTakeaways: [
       `Avg stage velocity: 20d AMER vs 44d EMEA/APJ — process gap identified`,
       `${stalled.length} deals violating 30-day stage SLA — immediate action required`,
@@ -440,7 +550,7 @@ function generateAiReport(
     audienceLabel: 'Partner Team', audienceColor: '#ED8905',
     confidence: 'medium',
     dataQualityFlags: [...flags, 'Partner attribution not yet tracked in CRM — estimates based on region and deal profile'],
-    executiveSummary: `Partner-influenced pipeline opportunity analysis for ${regionLabel}: $${totalP}M in active accounts. EMEA has thin direct coverage (${filtered.filter(a => a.region === 'EMEA').length} accounts, single rep) — immediate partner activation opportunity. Defense vertical ($5.1M) is a natural fit for SI co-sell. ${stalled.length} stalled deals could be re-activated via partner introductions.`,
+    executiveSummary: `Partner-influenced pipeline opportunity analysis for ${regionLabel}: $${totalP}M in active accounts. EMEA has thin direct coverage (${filtered.filter(a => a.region === 'EMEA').length} accounts, single rep) — immediate partner activation opportunity. Defense vertical ($5.1M) is a natural fit for SI co-sell. ${stalled.length} stalled deals could be re-activated via partner introductions.${dpSuffix}`,
     keyTakeaways: [
       `EMEA = best immediate partner opportunity — ${filtered.filter(a => a.region === 'EMEA').length} accounts, 1 direct rep`,
       `Defense vertical ($5.1M pipeline) aligned with SI partner co-sell motion`,
@@ -483,7 +593,7 @@ function generateAiReport(
     audienceLabel: 'Personal Dashboard', audienceColor: '#7B13E8',
     confidence: 'high',
     dataQualityFlags: flags,
-    executiveSummary: `Your personal pipeline for ${regionLabel}: $${totalP}M across ${filtered.length} active accounts. You've closed $${totalR.toFixed(1)}M this period. Top priority this week: close Northrop Grumman (Negotiation, 8 days, 88% probability) and re-engage Boeing (stalled 34 days at $3.2M). Duke Energy at $2.8M is entering Decision stage — proposal should be in flight.`,
+    executiveSummary: `Your personal pipeline for ${regionLabel}: $${totalP}M across ${filtered.length} active accounts. You've closed $${totalR.toFixed(1)}M this period. Top priority this week: close Northrop Grumman (Negotiation, 8 days, 88% probability) and re-engage Boeing (stalled 34 days at $3.2M). Duke Energy at $2.8M is entering Decision stage — proposal should be in flight.${dpSuffix}`,
     keyTakeaways: [
       `Close Northrop Grumman this week — $1.6M, Negotiation, 8 days`,
       `Re-engage Boeing VP sponsor — $3.2M, 34 days stalled`,
@@ -520,6 +630,17 @@ function generateAiReport(
       { priority: 'medium',   action: 'Evaluate Hitachi Energy — 67 days Awareness, qualify or disengage', owner: 'You + SDR',    timeline: 'Next week' },
     ],
   };
+
+  // fallback — should never reach here with exhaustive audience checks above
+  return {
+    title: `GTM Report — ${regionLabel}`, audienceLabel: 'General', audienceColor: '#7B13E8',
+    confidence: 'medium', dataQualityFlags: flags, executiveSummary: '', keyTakeaways: [], sections: [], actions: [],
+  };
+
+  })(); // end audience IIFE
+
+  // Append data-point modules and return
+  return { ...base, sections: [...base.sections, ...modules] };
 }
 
 // ── Generation Steps UI ────────────────────────────────────────────────────────
