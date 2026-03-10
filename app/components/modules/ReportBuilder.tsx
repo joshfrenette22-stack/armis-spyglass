@@ -66,6 +66,94 @@ function ReportModal({ config, onClose, onRefine }: {
     return s + n;
   }, 0);
 
+  const filename = `GTM-Report-${regionLabel}-${new Date().toISOString().slice(0, 10)}`;
+
+  const buildRows = () => {
+    const headers = [
+      'Account', 'Region', 'Stage',
+      ...(showPipeline ? ['Pipeline'] : []),
+      ...(showRevenue  ? ['Revenue']  : []),
+      ...(showConv     ? ['Conv. Rate'] : []),
+      ...(showCampaign ? ['Campaign'] : []),
+    ];
+    const data = rows.map(r => [
+      r.account, r.region, r.stage,
+      ...(showPipeline ? [r.pipeline] : []),
+      ...(showRevenue  ? [r.revenue]  : []),
+      ...(showConv     ? [r.convRate] : []),
+      ...(showCampaign ? [r.campaign] : []),
+    ]);
+    return { headers, data };
+  };
+
+  const downloadCSV = () => {
+    const { headers, data } = buildRows();
+    const content = [headers, ...data]
+      .map(row => row.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `${filename}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadExcel = async () => {
+    const XLSX = (await import('xlsx')).default;
+    const { headers, data } = buildRows();
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+    // Bold header row
+    headers.forEach((_, ci) => {
+      const cell = XLSX.utils.encode_cell({ r: 0, c: ci });
+      if (ws[cell]) ws[cell].s = { font: { bold: true } };
+    });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'GTM Report');
+    XLSX.writeFile(wb, `${filename}.xlsx`);
+  };
+
+  const downloadPDF = async () => {
+    const { default: jsPDF } = await import('jspdf');
+    const { default: autoTable } = await import('jspdf-autotable');
+    const doc = new jsPDF({ orientation: 'landscape' });
+
+    // Title block
+    doc.setFillColor(78, 22, 131);
+    doc.rect(0, 0, 297, 18, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+    doc.text(`GTM Intelligence Report — ${regionLabel}`, 14, 12);
+    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+    doc.text(`Generated ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · ${rows.length} accounts`, 200, 12);
+
+    // KPI summary row
+    doc.setTextColor(60, 60, 60);
+    doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+    const avgConv = Math.round(rows.reduce((s, r) => s + parseFloat(r.convRate), 0) / rows.length);
+    const won = rows.filter(r => r.stage === 'Closed Won').length;
+    doc.text(`Total Pipeline: $${totalPipeline.toFixed(1)}M`, 14, 28);
+    doc.text(`Accounts Won: ${won}`, 110, 28);
+    doc.text(`Avg Conversion: ${avgConv}%`, 200, 28);
+
+    const { headers, data } = buildRows();
+    autoTable(doc, {
+      head: [headers],
+      body: data,
+      startY: 34,
+      styles: { fontSize: 9, cellPadding: 3 },
+      headStyles: { fillColor: [78, 22, 131], textColor: 255, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [245, 240, 252] },
+    });
+
+    doc.save(`${filename}.pdf`);
+  };
+
+  const exportHandlers: Record<string, () => void> = {
+    Excel: downloadExcel,
+    CSV:   downloadCSV,
+    PDF:   downloadPDF,
+  };
+
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 1000,
@@ -90,7 +178,7 @@ function ReportModal({ config, onClose, onRefine }: {
           <div style={{ display: 'flex', gap: 8 }}>
             {/* Export buttons */}
             {(['Excel', 'CSV', 'PDF'] as const).map(f => (
-              <button key={f} style={{
+              <button key={f} onClick={exportHandlers[f]} style={{
                 padding: '7px 14px', borderRadius: 7, fontSize: 12, fontWeight: 500,
                 border: `1px solid ${tk.border}`, background: tk.inputBg,
                 color: tk.t2, cursor: 'pointer', fontFamily: 'inherit',
