@@ -4,9 +4,10 @@ import { useState, useRef, useEffect } from 'react';
 import { useTokens } from '@/app/context/useTokens';
 
 // ── Types ────────────────────────────────────────────────────────────────────
-type Format  = 'excel' | 'csv' | 'pdf' | 'sheets' | 'slack';
-type Region  = 'amer' | 'emea' | 'apj' | 'global';
-type DataPt  = 'pipeline' | 'revenue' | 'conversion' | 'ad_results' | 'campaign' | 'win_loss';
+type Format   = 'excel' | 'csv' | 'pdf' | 'sheets' | 'slack';
+type Region   = 'amer' | 'emea' | 'apj' | 'global';
+type DataPt   = 'pipeline' | 'revenue' | 'conversion' | 'ad_results' | 'campaign' | 'win_loss';
+type Audience = 'me' | 'sales' | 'sales_leadership' | 'executive' | 'cmo' | 'partner' | 'rev_ops';
 
 interface ChatMessage { role: 'user' | 'gemini'; text: string; }
 
@@ -229,6 +230,7 @@ export default function ReportBuilder() {
   const [formats,     setFormats]     = useState<Format[]>(['excel']);
   const [regions,     setRegions]     = useState<Region[]>(['amer']);
   const [dataPoints,  setDataPoints]  = useState<DataPt[]>(['pipeline', 'revenue']);
+  const [audience,    setAudience]    = useState<Audience[]>(['me']);
   const [reportData,  setReportData]  = useState<ReturnType<typeof generateReportData> | null>(null);
   const [refineMode,  setRefineMode]  = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -435,6 +437,22 @@ export default function ReportBuilder() {
           ]}
           selected={dataPoints}
           toggle={v => toggle(dataPoints, v, setDataPoints)}
+          tk={tk}
+        />
+
+        <ChipGroup<Audience>
+          label="Report Audience"
+          options={[
+            { value: 'me',               label: 'Me'                  },
+            { value: 'sales',            label: 'Sales (AEs/BDRs)'    },
+            { value: 'sales_leadership', label: 'Sales Leadership'     },
+            { value: 'executive',        label: 'Executive Team'       },
+            { value: 'cmo',              label: 'CMO'                  },
+            { value: 'partner',          label: 'Partner Team'         },
+            { value: 'rev_ops',          label: 'Rev Ops'              },
+          ]}
+          selected={audience}
+          toggle={v => toggle(audience, v, setAudience)}
           tk={tk}
         />
 
