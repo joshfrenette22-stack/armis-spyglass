@@ -7,177 +7,7 @@ import {
   ResponsiveContainer, CartesianGrid, RadialBarChart, RadialBar,
   PieChart, Pie, Cell,
 } from 'recharts';
-
-// ── Impressions data ─────────────────────────────────────────────────────────
-const impressionData = [
-  { week: 'Jan 13', visits: 312, pageviews: 890, uniqueVisitors: 214 },
-  { week: 'Jan 20', visits: 428, pageviews: 1240, uniqueVisitors: 310 },
-  { week: 'Jan 27', visits: 398, pageviews: 1180, uniqueVisitors: 287 },
-  { week: 'Feb 3',  visits: 510, pageviews: 1520, uniqueVisitors: 378 },
-  { week: 'Feb 10', visits: 620, pageviews: 1890, uniqueVisitors: 441 },
-  { week: 'Feb 17', visits: 744, pageviews: 2240, uniqueVisitors: 532 },
-  { week: 'Feb 24', visits: 918, pageviews: 2780, uniqueVisitors: 647 },
-  { week: 'Mar 3',  visits: 1247, pageviews: 3890, uniqueVisitors: 891 },
-  { week: 'Mar 10', visits: 1580, pageviews: 4920, uniqueVisitors: 1124 },
-  { week: 'Mar 17', visits: 2140, pageviews: 6480, uniqueVisitors: 1530 },
-];
-
-// ── Intent topics ─────────────────────────────────────────────────────────────
-const intentTopics = [
-  { topic: 'OT Security', score: 94, color: '#EF2146' },
-  { topic: 'ICS Protection', score: 87, color: '#ED8905' },
-  { topic: 'Zero Trust', score: 76, color: '#7B13E8' },
-  { topic: 'Asset Visibility', score: 71, color: '#2ABAFF' },
-  { topic: 'Compliance & CMMC', score: 63, color: '#70DA25' },
-];
-
-// ── Touch points ──────────────────────────────────────────────────────────────
-const touchpoints = [
-  { date: 'Mar 17', type: 'INTENT',    icon: '⚡', label: '6sense Surge Detected',        detail: '847% spike on "OT Security" — 4 contacts researching',   color: '#EF2146', channel: '6sense'    },
-  { date: 'Mar 14', type: 'EVENT',     icon: '🎯', label: 'RSA Conference — Demo Booth',  detail: 'James Whitfield & Karen Rhodes attended — 40 min session', color: '#2ABAFF', channel: 'Events'    },
-  { date: 'Mar 12', type: 'EMAIL',     icon: '✉️', label: 'Executive Outreach Sequence',  detail: 'Opened 3× by CISO office — link to OT Security brief clicked', color: '#70DA25', channel: 'Outreach' },
-  { date: 'Mar 10', type: 'PAID',      icon: '📢', label: '6sense Display — OT Security', detail: 'LM domain served 128 impressions — 14 clicks to product page', color: '#7B13E8', channel: '6sense'   },
-  { date: 'Mar 7',  type: 'WEBINAR',   icon: '🎥', label: 'OT Security for Defense',      detail: '3 registrants — James Whitfield watched 87% of session',      color: '#ED8905', channel: 'Content'  },
-  { date: 'Mar 5',  type: 'CALL',      icon: '📞', label: 'Discovery Call — AE (Torres)', detail: '42-min call · CISO + Dir. OT Security present · Strong fit',   color: '#2ABAFF', channel: 'Sales'    },
-  { date: 'Feb 28', type: 'PAID',      icon: '📢', label: 'LinkedIn Sponsored Content',   detail: '2.1K impressions to LM segment — 31 clicks to whitepaper',     color: '#7B13E8', channel: 'LinkedIn' },
-  { date: 'Feb 20', type: 'EMAIL',     icon: '✉️', label: 'Cold Outbound Sequence',       detail: '6 contacts identified via 6sense · 4 opens · 2 replies',       color: '#70DA25', channel: 'Outreach' },
-  { date: 'Feb 14', type: 'EVENT',     icon: '🎯', label: 'S4 Conference — Sponsor',      detail: 'Spoke with Karen Rhodes & David Ng — requested product brief',  color: '#2ABAFF', channel: 'Events'   },
-  { date: 'Feb 6',  type: 'INTENT',    icon: '⚡', label: 'Intent Signal — 6sense',       detail: 'First detection of research activity on OT & ICS security',     color: '#EF2146', channel: '6sense'   },
-];
-
-// ── Decision makers ───────────────────────────────────────────────────────────
-const decisionMakers = [
-  {
-    name: 'James Whitfield',
-    title: 'Director, OT Security',
-    dept: 'IT Security',
-    engagement: 94,
-    engagementLabel: 'HOT',
-    engagementColor: '#EF2146',
-    lastTouch: '3 days ago',
-    channel: 'RSA Conference + Email',
-    role: 'CHAMPION',
-    roleColor: '#70DA25',
-    avatar: 'JW',
-    avatarBg: '#EF214614',
-    notes: 'Budget authority confirmed. Requested custom demo of OT asset visibility.',
-  },
-  {
-    name: 'Karen Rhodes',
-    title: 'CISO',
-    dept: 'Executive',
-    engagement: 81,
-    engagementLabel: 'WARM',
-    engagementColor: '#ED8905',
-    lastTouch: '5 days ago',
-    channel: 'RSA Conference',
-    role: 'ECONOMIC BUYER',
-    roleColor: '#2ABAFF',
-    avatar: 'KR',
-    avatarBg: '#2ABAFF14',
-    notes: 'Evaluating 2 vendors. Mentioned Claroty. Prioritizes compliance (CMMC).',
-  },
-  {
-    name: 'David Ng',
-    title: 'VP, IT Infrastructure',
-    dept: 'Engineering',
-    engagement: 67,
-    engagementLabel: 'WARM',
-    engagementColor: '#ED8905',
-    lastTouch: '12 days ago',
-    channel: 'S4 Conference',
-    role: 'TECHNICAL EVALUATOR',
-    roleColor: '#7B13E8',
-    avatar: 'DN',
-    avatarBg: '#7B13E814',
-    notes: 'Strong preference for API-first architecture. Has existing Splunk SIEM stack.',
-  },
-  {
-    name: 'Sandra Kim',
-    title: 'Dir. Compliance & Risk',
-    dept: 'Legal / Compliance',
-    engagement: 55,
-    engagementLabel: 'ENGAGED',
-    engagementColor: '#2ABAFF',
-    lastTouch: '18 days ago',
-    channel: 'Email Open',
-    role: 'INFLUENCER',
-    roleColor: '#ED8905',
-    avatar: 'SK',
-    avatarBg: '#ED890514',
-    notes: 'CMMC Level 3 deadline driver. Opened whitepaper on ICS compliance 3×.',
-  },
-  {
-    name: 'Robert Hale',
-    title: 'SVP, Defense Programs',
-    dept: 'Business Unit',
-    engagement: 30,
-    engagementLabel: 'COLD',
-    engagementColor: '#FFFFFF40',
-    lastTouch: '34 days ago',
-    channel: 'LinkedIn Ad',
-    role: 'EXECUTIVE SPONSOR',
-    roleColor: '#70DA25',
-    avatar: 'RH',
-    avatarBg: '#70DA2514',
-    notes: 'P&L owner. Not yet engaged directly. Introduction needed via James Whitfield.',
-  },
-];
-
-// ── Org chart nodes ───────────────────────────────────────────────────────────
-// We'll render this manually with flex + connecting lines via SVG overlay approach
-const orgData = {
-  name: 'Robert Hale', title: 'SVP, Defense Programs', role: 'Exec Sponsor', engaged: false,
-  children: [
-    {
-      name: 'Karen Rhodes', title: 'CISO', role: 'Economic Buyer', engaged: true,
-      children: [
-        { name: 'James Whitfield', title: 'Dir. OT Security', role: 'Champion', engaged: true, children: [] },
-        { name: 'Sandra Kim', title: 'Dir. Compliance', role: 'Influencer', engaged: true, children: [] },
-      ],
-    },
-    {
-      name: 'David Ng', title: 'VP, IT Infrastructure', role: 'Tech Evaluator', engaged: true,
-      children: [
-        { name: 'Mark Espinoza', title: 'Sr. Network Eng.', role: 'Evaluator', engaged: false, children: [] },
-        { name: 'Priya Sharma', title: 'Infra Architect', role: 'Evaluator', engaged: false, children: [] },
-      ],
-    },
-  ],
-};
-
-// ── Channel attribution ───────────────────────────────────────────────────────
-const channelAttrib = [
-  { name: '6sense', value: 42, color: '#7B13E8' },
-  { name: 'Events', value: 28, color: '#2ABAFF' },
-  { name: 'Paid Media', value: 16, color: '#ED8905' },
-  { name: 'Direct Outbound', value: 14, color: '#70DA25' },
-];
-
-// ── Opp data ─────────────────────────────────────────────────────────────────
-const opp = {
-  name: 'Lockheed Martin — OT Security Enterprise',
-  arr: '$4.2M',
-  acv: '$1.4M',
-  stage: 'Technical Evaluation',
-  stageNum: 4,
-  totalStages: 7,
-  closeDate: 'Jun 30, 2025',
-  owner: 'Mike Torres',
-  se: 'Priya Mehta',
-  daysInStage: 18,
-  probability: 62,
-  competitorAlerts: ['Claroty', 'Dragos'],
-  nextSteps: [
-    'Schedule POC kick-off with James Whitfield + David Ng (this week)',
-    'Send CMMC compliance brief to Sandra Kim',
-    'Request exec intro from James → Robert Hale',
-    'Deliver custom ROI model ($2.4M 3-yr savings)',
-  ],
-};
-
-// ── Engagement score radial data ─────────────────────────────────────────────
-const engagementGaugeData = [{ name: 'Score', value: 87, fill: '#2ABAFF' }];
+import { accounts, AccountRecord, generateImpressionData, generateTouchpoints } from '@/app/data/accounts';
 
 // ── Tooltip style ─────────────────────────────────────────────────────────────
 const tooltipStyle = {
@@ -188,7 +18,18 @@ const tooltipStyle = {
   color: '#fff',
 };
 
-// ── OrgNode component ─────────────────────────────────────────────────────────
+// ── Intent topic colors ───────────────────────────────────────────────────────
+const TOPIC_COLORS = ['#EF2146', '#ED8905', '#7B13E8', '#2ABAFF', '#70DA25'];
+
+// ── Channel attribution (static weights — same for all accounts) ──────────────
+const channelAttrib = [
+  { name: '6sense',        value: 42, color: '#7B13E8' },
+  { name: 'Events',        value: 28, color: '#2ABAFF' },
+  { name: 'Paid Media',    value: 16, color: '#ED8905' },
+  { name: 'Direct Outbound', value: 14, color: '#70DA25' },
+];
+
+// ── Industry-appropriate org-chart contacts ───────────────────────────────────
 type OrgNode = {
   name: string;
   title: string;
@@ -197,6 +38,294 @@ type OrgNode = {
   children: OrgNode[];
 };
 
+function getOrgData(account: AccountRecord): OrgNode {
+  const industry = account.industry;
+
+  // Generic first-initial + last-name pool for deterministic picking
+  const namePool = [
+    'K. Martinez', 'J. Williams', 'D. Chen', 'S. Patel', 'R. Thompson',
+    'A. Johnson', 'M. Rivera', 'L. Brooks', 'T. Nguyen', 'C. Robinson',
+  ];
+  function pick(offset: number): string {
+    const idx = (account.name.charCodeAt(0) + offset) % namePool.length;
+    return namePool[idx];
+  }
+
+  if (industry === 'Healthcare') {
+    return {
+      name: pick(0), title: 'VP Compliance & Risk', role: 'Exec Sponsor', engaged: false,
+      children: [
+        {
+          name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+          children: [
+            { name: pick(2), title: 'Dir. Clinical IT Security', role: 'Champion', engaged: true, children: [] },
+            { name: pick(3), title: 'Dir. Medical Devices', role: 'Influencer', engaged: true, children: [] },
+          ],
+        },
+        {
+          name: pick(4), title: 'VP Compliance', role: 'Tech Evaluator', engaged: true,
+          children: [
+            { name: pick(5), title: 'Sr. Compliance Analyst', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (industry === 'Energy') {
+    return {
+      name: pick(0), title: 'VP Operations', role: 'Exec Sponsor', engaged: false,
+      children: [
+        {
+          name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+          children: [
+            { name: pick(2), title: 'Dir. SCADA/ICS Security', role: 'Champion', engaged: true, children: [] },
+            { name: pick(3), title: 'Sr. OT Security Engineer', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+        {
+          name: pick(4), title: 'VP OT Security', role: 'Tech Evaluator', engaged: true,
+          children: [
+            { name: pick(5), title: 'OT Architect', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (industry === 'Technology') {
+    return {
+      name: pick(0), title: 'CTO', role: 'Exec Sponsor', engaged: false,
+      children: [
+        {
+          name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+          children: [
+            { name: pick(2), title: 'VP Infrastructure Security', role: 'Champion', engaged: true, children: [] },
+            { name: pick(3), title: 'Dir. Cloud Security', role: 'Influencer', engaged: true, children: [] },
+          ],
+        },
+        {
+          name: pick(4), title: 'VP Engineering', role: 'Tech Evaluator', engaged: true,
+          children: [
+            { name: pick(5), title: 'Sr. Security Architect', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (industry === 'Financial') {
+    return {
+      name: pick(0), title: 'CRO', role: 'Exec Sponsor', engaged: false,
+      children: [
+        {
+          name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+          children: [
+            { name: pick(2), title: 'VP Cybersecurity', role: 'Champion', engaged: true, children: [] },
+            { name: pick(3), title: 'Dir. Infrastructure', role: 'Influencer', engaged: true, children: [] },
+          ],
+        },
+        {
+          name: pick(4), title: 'VP Technology', role: 'Tech Evaluator', engaged: true,
+          children: [
+            { name: pick(5), title: 'Sr. Security Engineer', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (industry === 'Automotive') {
+    return {
+      name: pick(0), title: 'SVP Manufacturing', role: 'Exec Sponsor', engaged: false,
+      children: [
+        {
+          name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+          children: [
+            { name: pick(2), title: 'Dir. OT Security', role: 'Champion', engaged: true, children: [] },
+            { name: pick(3), title: 'Dir. Compliance', role: 'Influencer', engaged: true, children: [] },
+          ],
+        },
+        {
+          name: pick(4), title: 'VP Manufacturing IT', role: 'Tech Evaluator', engaged: true,
+          children: [
+            { name: pick(5), title: 'Sr. OT Engineer', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (industry === 'Defense') {
+    return {
+      name: pick(0), title: 'SVP Defense Programs', role: 'Exec Sponsor', engaged: false,
+      children: [
+        {
+          name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+          children: [
+            { name: pick(2), title: 'Dir. OT Security', role: 'Champion', engaged: true, children: [] },
+            { name: pick(3), title: 'Dir. Compliance', role: 'Influencer', engaged: true, children: [] },
+          ],
+        },
+        {
+          name: pick(4), title: 'VP IT Security', role: 'Tech Evaluator', engaged: true,
+          children: [
+            { name: pick(5), title: 'Sr. Network Engineer', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (industry === 'Retail') {
+    return {
+      name: pick(0), title: 'CTO', role: 'Exec Sponsor', engaged: false,
+      children: [
+        {
+          name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+          children: [
+            { name: pick(2), title: 'VP Technology', role: 'Champion', engaged: true, children: [] },
+            { name: pick(3), title: 'Dir. Store Systems Security', role: 'Influencer', engaged: true, children: [] },
+          ],
+        },
+        {
+          name: pick(4), title: 'VP IT Security', role: 'Tech Evaluator', engaged: true,
+          children: [
+            { name: pick(5), title: 'Sr. Security Engineer', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (industry === 'Telecom') {
+    return {
+      name: pick(0), title: 'CTO', role: 'Exec Sponsor', engaged: false,
+      children: [
+        {
+          name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+          children: [
+            { name: pick(2), title: 'VP Network Security', role: 'Champion', engaged: true, children: [] },
+            { name: pick(3), title: 'Dir. Infrastructure', role: 'Influencer', engaged: true, children: [] },
+          ],
+        },
+        {
+          name: pick(4), title: 'VP Network Operations', role: 'Tech Evaluator', engaged: true,
+          children: [
+            { name: pick(5), title: 'Sr. Network Architect', role: 'Evaluator', engaged: false, children: [] },
+          ],
+        },
+      ],
+    };
+  }
+
+  // Default
+  return {
+    name: pick(0), title: 'COO', role: 'Exec Sponsor', engaged: false,
+    children: [
+      {
+        name: pick(1), title: 'CISO', role: 'Economic Buyer', engaged: true,
+        children: [
+          { name: pick(2), title: 'VP IT Security', role: 'Champion', engaged: true, children: [] },
+          { name: pick(3), title: 'Dir. Cybersecurity', role: 'Influencer', engaged: true, children: [] },
+        ],
+      },
+      {
+        name: pick(4), title: 'VP Technology', role: 'Tech Evaluator', engaged: true,
+        children: [
+          { name: pick(5), title: 'Sr. Security Analyst', role: 'Evaluator', engaged: false, children: [] },
+        ],
+      },
+    ],
+  };
+}
+
+// ── Decision makers derived from org chart ────────────────────────────────────
+type DecisionMaker = {
+  name: string;
+  title: string;
+  dept: string;
+  engagement: number;
+  engagementLabel: string;
+  engagementColor: string;
+  lastTouch: string;
+  channel: string;
+  role: string;
+  roleColor: string;
+  avatar: string;
+  avatarBg: string;
+  notes: string;
+};
+
+function getEngagementMeta(score: number): { label: string; color: string } {
+  if (score >= 85) return { label: 'HOT', color: '#EF2146' };
+  if (score >= 65) return { label: 'WARM', color: '#ED8905' };
+  if (score >= 45) return { label: 'ENGAGED', color: '#2ABAFF' };
+  return { label: 'COLD', color: '#FFFFFF40' };
+}
+
+function roleToColor(role: string): string {
+  const map: Record<string, string> = {
+    'Champion': '#70DA25',
+    'Economic Buyer': '#2ABAFF',
+    'Tech Evaluator': '#7B13E8',
+    'Influencer': '#ED8905',
+    'Exec Sponsor': '#EF2146',
+    'Evaluator': '#FFFFFF40',
+  };
+  return map[role] ?? '#FFFFFF40';
+}
+
+function flattenOrgNodes(node: OrgNode): OrgNode[] {
+  return [node, ...node.children.flatMap(flattenOrgNodes)];
+}
+
+function buildDecisionMakers(account: AccountRecord): DecisionMaker[] {
+  const org = getOrgData(account);
+  const nodes = flattenOrgNodes(org).slice(0, 5);
+  const channels = ['RSA Conference + Email', 'Events + Email', 'LinkedIn + Call', 'Email Open', 'LinkedIn Ad'];
+  const touchDays = ['2 days ago', '5 days ago', '12 days ago', '18 days ago', '34 days ago'];
+  const deptMap: Record<string, string> = {
+    'Champion': 'IT Security',
+    'Economic Buyer': 'Executive',
+    'Tech Evaluator': 'Engineering',
+    'Influencer': 'Legal / Compliance',
+    'Exec Sponsor': 'Business Unit',
+    'Evaluator': 'Engineering',
+  };
+  const noteTemplates = [
+    `Budget authority confirmed. Requested custom demo of ${account.topIntentTopics[0]?.topic ?? 'OT Security'}.`,
+    `Evaluating ${account.competitors.length > 0 ? account.competitors.length : 2} vendors. Prioritizes ${account.topIntentTopics[1]?.topic ?? 'compliance'}.`,
+    `Strong preference for API-first architecture. Has existing SIEM stack.`,
+    `Regulatory deadline is a primary driver. Opened security brief multiple times.`,
+    `P&L owner. Not yet engaged directly. Introduction needed via champion.`,
+  ];
+  const baseEngagement = account.engagementScore;
+
+  return nodes.map((node, i) => {
+    const engScore = Math.max(5, Math.round(baseEngagement * (1 - i * 0.15)));
+    const { label, color } = getEngagementMeta(engScore);
+    const initials = node.name.replace('.', '').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+    const roleColor = roleToColor(node.role);
+    return {
+      name: node.name,
+      title: node.title,
+      dept: deptMap[node.role] ?? 'Operations',
+      engagement: engScore,
+      engagementLabel: label,
+      engagementColor: color,
+      lastTouch: touchDays[i] ?? '30 days ago',
+      channel: channels[i] ?? 'Email',
+      role: node.role.toUpperCase(),
+      roleColor,
+      avatar: initials,
+      avatarBg: `${roleColor}14`,
+      notes: noteTemplates[i] ?? `Engaged via ${account.industry} channel.`,
+    };
+  });
+}
+
+// ── OrgChartNode ──────────────────────────────────────────────────────────────
 function OrgChartNode({ node, isLight, t1, t2, t3, cardBorder }: {
   node: OrgNode; isLight: boolean; t1: string; t2: string; t3: string; cardBorder: string;
 }) {
@@ -209,7 +338,7 @@ function OrgChartNode({ node, isLight, t1, t2, t3, cardBorder }: {
     'Evaluator': '#FFFFFF40',
   };
   const roleColor = roleColors[node.role] ?? '#FFFFFF40';
-  const initials = node.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2);
+  const initials = node.name.replace('.', '').split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase();
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0 }}>
@@ -286,14 +415,30 @@ function OrgChartNode({ node, isLight, t1, t2, t3, cardBorder }: {
   );
 }
 
+// ── Next steps generator ──────────────────────────────────────────────────────
+function getNextSteps(account: AccountRecord): string[] {
+  const topic0 = account.topIntentTopics[0]?.topic ?? 'OT Security';
+  const topic1 = account.topIntentTopics[1]?.topic ?? 'compliance';
+  const org = getOrgData(account);
+  const champion = org.children[0]?.children[0]?.name ?? 'primary champion';
+  const sponsor = org.name;
+  return [
+    `Schedule POC kick-off with ${champion} (this week)`,
+    `Send ${topic1} brief to compliance stakeholder`,
+    `Request exec intro from champion → ${sponsor}`,
+    `Deliver custom ROI model for ${topic0} — quantify 3-yr savings`,
+  ];
+}
+
 // ── Main AccountView ──────────────────────────────────────────────────────────
-export default function AccountView({ onBack }: { onBack: () => void }) {
+export default function AccountView({ accountId, onBack }: { accountId: string; onBack: () => void }) {
   const { theme } = useTheme();
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'overview' | 'contacts' | 'touchpoints' | 'opportunity'>('overview');
 
   // Tokens
-  const bg          = isLight ? '#F5F5FA'                : '#09090F';
+  // bg kept for potential future use — not directly applied here
+  const _bg         = isLight ? '#F5F5FA'                : '#09090F'; void _bg;
   const card        = isLight ? '#FFFFFF'                : '#13131F';
   const cardBorder  = isLight ? 'rgba(0,0,0,0.08)'      : 'rgba(255,255,255,0.06)';
   const divider     = isLight ? 'rgba(0,0,0,0.05)'      : 'rgba(255,255,255,0.04)';
@@ -303,10 +448,83 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
   const progBg      = isLight ? 'rgba(0,0,0,0.07)'      : 'rgba(255,255,255,0.07)';
   const tabActiveBg = isLight ? '#FFFFFF'                : 'rgba(255,255,255,0.06)';
 
+  // ── Find account ──────────────────────────────────────────────────────────
+  const account = accounts.find(a => a.id === accountId);
+
+  if (!account) {
+    return (
+      <div className="page-in" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <button
+          onClick={onBack}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6,
+            background: 'none', border: 'none', cursor: 'pointer',
+            fontFamily: 'inherit', color: t3, fontSize: 12, padding: 0, width: 'fit-content',
+          }}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          Back to Notifications
+        </button>
+        <div style={{ background: card, border: `1px solid ${cardBorder}`, borderRadius: 12, padding: '40px 32px', textAlign: 'center' }}>
+          <div style={{ fontSize: 16, fontWeight: 600, color: t1, marginBottom: 8 }}>Account not found</div>
+          <div style={{ fontSize: 13, color: t2 }}>No account with ID "{accountId}" exists.</div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Derived data ──────────────────────────────────────────────────────────
+  const impressionData = generateImpressionData(account);
+  const touchpoints = generateTouchpoints(account);
+  const intentTopics = account.topIntentTopics.map((t, i) => ({
+    topic: t.topic,
+    score: t.score,
+    color: TOPIC_COLORS[i % TOPIC_COLORS.length],
+  }));
+  const orgData = getOrgData(account);
+  const decisionMakers = buildDecisionMakers(account);
+  const nextSteps = getNextSteps(account);
+
+  // Hero KPI derived values
+  const intentSpike = account.heat === 'SURGE' ? '847%' : account.heat === 'HOT' ? `${Math.round(account.intentScore * 4.5)}%` : `${Math.round(account.intentScore * 2.1)}%`;
+  const intentSpikeColor = account.heat === 'SURGE' || account.heat === 'HOT' ? '#EF2146' : '#ED8905';
+
+  // Gauge color
+  const gaugeColor = account.intentScore >= 90 ? '#EF2146' : account.intentScore >= 70 ? '#ED8905' : '#2ABAFF';
+
+  // Stage progress
+  const totalStages = 7;
+  const stageProgress = (account.stageNum / totalStages) * 100;
+
+  // 3-year deal chart values
+  const y1arr = Math.round(account.pipelineRaw * 0.33 * 10) / 10;
+  const y2arr = Math.round(account.pipelineRaw * 0.33 * 10) / 10;
+  const y2exp = Math.round(account.pipelineRaw * 0.12 * 10) / 10;
+  const y3arr = Math.round(account.pipelineRaw * 0.33 * 10) / 10;
+  const y3exp = Math.round(account.pipelineRaw * 0.26 * 10) / 10;
+  const totalThreeYr = Math.round((y1arr + y2arr + y2exp + y3arr + y3exp) * 10) / 10;
+  const expansionPotential = Math.round((y2exp + y3exp) * 10) / 10;
+
+  // Impression summary numbers
+  const lastVisits = impressionData[impressionData.length - 1]?.visits ?? 0;
+  const prevVisits = impressionData[impressionData.length - 2]?.visits ?? 1;
+  const wowPct = Math.round(((lastVisits - prevVisits) / prevVisits) * 100);
+  const totalVisits = impressionData.reduce((s, d) => s + d.visits, 0);
+  const totalPageviews = impressionData.reduce((s, d) => s + d.pageviews, 0);
+  const totalUnique = impressionData.reduce((s, d) => s + d.uniqueVisitors, 0);
+
+  // Channel bar chart for touchpoints tab
+  const tpByChannel: Record<string, number> = {};
+  touchpoints.forEach(tp => { tpByChannel[tp.channel] = (tpByChannel[tp.channel] ?? 0) + 1; });
+  const channelBarData = Object.entries(tpByChannel).map(([channel, count]) => {
+    const colors: Record<string, string> = { '6sense': '#7B13E8', 'Events': '#2ABAFF', 'Outreach': '#70DA25', 'Paid Media': '#ED8905', 'Sales': '#EF2146', 'Content': '#ED8905' };
+    return { channel, count, color: colors[channel] ?? '#2ABAFF' };
+  });
+
   const tabs = ['overview', 'contacts', 'touchpoints', 'opportunity'] as const;
   const tabLabels = ['Overview', 'Decision Makers', 'Touch Points', 'Opportunity'];
-
-  const stageProgress = (opp.stageNum / opp.totalStages) * 100;
 
   return (
     <div className="page-in" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -353,49 +571,73 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
             {/* Logo badge */}
             <div style={{
               width: 64, height: 64, borderRadius: 14,
-              background: 'linear-gradient(135deg, #0B3D91 0%, #1565C0 100%)',
+              background: `linear-gradient(135deg, ${account.avatarGradient[0]} 0%, ${account.avatarGradient[1]} 100%)`,
               border: '1.5px solid rgba(255,255,255,0.15)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 20, fontWeight: 900, color: '#FFFFFF',
               letterSpacing: '-0.02em', flexShrink: 0,
-              boxShadow: '0 8px 24px rgba(11,61,145,0.4)',
+              boxShadow: `0 8px 24px ${account.avatarGradient[0]}40`,
             }}>
-              LM
+              {account.avatar}
             </div>
 
             <div>
               {/* Badges row */}
               <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-                <span style={{
-                  fontSize: 10, fontWeight: 700, letterSpacing: '0.08em',
-                  color: '#EF2146', background: 'rgba(239,33,70,0.15)',
-                  border: '1px solid rgba(239,33,70,0.3)',
-                  padding: '3px 9px', borderRadius: 5,
-                }}>
-                  🔥 HOT ACCOUNT
-                </span>
-                <span style={{
-                  fontSize: 10, fontWeight: 700, letterSpacing: '0.06em',
-                  color: '#ED8905', background: 'rgba(237,137,5,0.12)',
-                  border: '1px solid rgba(237,137,5,0.25)',
-                  padding: '3px 9px', borderRadius: 5,
-                }}>
-                  ⚡ 6SENSE SURGE
-                </span>
+                {(account.heat === 'SURGE' || account.heat === 'HOT') && (
+                  <span style={{
+                    fontSize: 10, fontWeight: 700, letterSpacing: '0.08em',
+                    color: '#EF2146', background: 'rgba(239,33,70,0.15)',
+                    border: '1px solid rgba(239,33,70,0.3)',
+                    padding: '3px 9px', borderRadius: 5,
+                  }}>
+                    🔥 HOT ACCOUNT
+                  </span>
+                )}
+                {account.heat === 'SURGE' && (
+                  <span style={{
+                    fontSize: 10, fontWeight: 700, letterSpacing: '0.06em',
+                    color: '#ED8905', background: 'rgba(237,137,5,0.12)',
+                    border: '1px solid rgba(237,137,5,0.25)',
+                    padding: '3px 9px', borderRadius: 5,
+                  }}>
+                    ⚡ 6SENSE SURGE
+                  </span>
+                )}
+                {account.heat === 'WARM' && (
+                  <span style={{
+                    fontSize: 10, fontWeight: 700, letterSpacing: '0.06em',
+                    color: '#2ABAFF', background: 'rgba(42,186,255,0.12)',
+                    border: '1px solid rgba(42,186,255,0.25)',
+                    padding: '3px 9px', borderRadius: 5,
+                  }}>
+                    🌊 WARMING UP
+                  </span>
+                )}
+                {account.heat === 'COLD' && (
+                  <span style={{
+                    fontSize: 10, fontWeight: 700, letterSpacing: '0.06em',
+                    color: 'rgba(255,255,255,0.45)', background: 'rgba(255,255,255,0.06)',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    padding: '3px 9px', borderRadius: 5,
+                  }}>
+                    ❄️ COLD
+                  </span>
+                )}
                 <span style={{
                   fontSize: 10, fontWeight: 600, letterSpacing: '0.04em',
                   color: 'rgba(255,255,255,0.5)', background: 'rgba(255,255,255,0.05)',
                   padding: '3px 9px', borderRadius: 5,
                 }}>
-                  FORTUNE 100
+                  {account.industry.toUpperCase()}
                 </span>
               </div>
 
               <div style={{ fontSize: 26, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.1, letterSpacing: '-0.02em' }}>
-                Lockheed Martin
+                {account.name}
               </div>
               <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', marginTop: 4 }}>
-                Aerospace & Defense · Bethesda, MD · ~115,000 employees · NYSE: LMT
+                {account.subIndustry} · {account.hq} · ~{account.employees} employees · {account.ticker ? `NYSE: ${account.ticker}` : account.industry}
               </div>
             </div>
           </div>
@@ -412,7 +654,7 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
                   outerRadius="100%"
                   startAngle={225}
                   endAngle={-45}
-                  data={[{ value: 94, fill: '#EF2146' }, { value: 100, fill: 'rgba(255,255,255,0.06)' }]}
+                  data={[{ value: account.intentScore, fill: gaugeColor }, { value: 100, fill: 'rgba(255,255,255,0.06)' }]}
                 >
                   <RadialBar dataKey="value" cornerRadius={6} background={false} />
                 </RadialBarChart>
@@ -421,12 +663,12 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
                 position: 'absolute', inset: 0,
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
               }}>
-                <div style={{ fontSize: 22, fontWeight: 900, color: '#EF2146', lineHeight: 1 }}>94</div>
+                <div style={{ fontSize: 22, fontWeight: 900, color: gaugeColor, lineHeight: 1 }}>{account.intentScore}</div>
                 <div style={{ fontSize: 8, color: 'rgba(255,255,255,0.35)', letterSpacing: '0.05em', marginTop: 1 }}>/ 100</div>
               </div>
             </div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#EF2146', letterSpacing: '0.06em' }}>
-              SURGE
+            <div style={{ fontSize: 10, fontWeight: 700, color: gaugeColor, letterSpacing: '0.06em' }}>
+              {account.heat}
             </div>
           </div>
         </div>
@@ -438,10 +680,10 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
           border: '1px solid rgba(255,255,255,0.06)',
         }}>
           {[
-            { label: 'Open Opportunity', value: '$4.2M', sub: 'ARR · Technical Evaluation', color: '#70DA25' },
-            { label: 'Contacts Engaged', value: '12', sub: 'this week · 4 new', color: '#2ABAFF' },
-            { label: 'Intent Spike', value: '847%', sub: 'vs 30-day avg · 6sense', color: '#EF2146' },
-            { label: 'Engagement Score', value: '87/100', sub: '↑ 22 pts vs last month', color: '#ED8905' },
+            { label: 'Open Opportunity', value: account.pipeline, sub: `ARR · ${account.stage}`, color: '#70DA25' },
+            { label: 'Contacts Engaged', value: String(account.contacts), sub: 'key stakeholders identified', color: '#2ABAFF' },
+            { label: 'Intent Spike', value: intentSpike, sub: 'vs 30-day avg · 6sense', color: intentSpikeColor },
+            { label: 'Engagement Score', value: `${account.engagementScore}/100`, sub: '↑ pts vs last month', color: '#ED8905' },
           ].map((kpi, i) => (
             <div key={i} style={{
               background: 'rgba(255,255,255,0.03)',
@@ -503,11 +745,11 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: t1 }}>Website Impressions</div>
-                  <div style={{ fontSize: 12, color: t2, marginTop: 3 }}>Lockheed Martin domain activity · Last 10 weeks</div>
+                  <div style={{ fontSize: 12, color: t2, marginTop: 3 }}>{account.name} domain activity · Last 10 weeks</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 22, fontWeight: 800, color: '#2ABAFF', letterSpacing: '-0.02em' }}>2,140</div>
-                  <div style={{ fontSize: 11, color: '#70DA25', fontWeight: 500 }}>↑ 71% WoW</div>
+                  <div style={{ fontSize: 22, fontWeight: 800, color: '#2ABAFF', letterSpacing: '-0.02em' }}>{lastVisits.toLocaleString()}</div>
+                  <div style={{ fontSize: 11, color: '#70DA25', fontWeight: 500 }}>↑ {wowPct}% WoW</div>
                 </div>
               </div>
               <ResponsiveContainer width="100%" height={180}>
@@ -531,7 +773,11 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
                 </AreaChart>
               </ResponsiveContainer>
               <div style={{ display: 'flex', gap: 16, marginTop: 12 }}>
-                {[{ label: 'Total Visits', value: '8,897', color: '#2ABAFF' }, { label: 'Total Pageviews', value: '27,030', color: '#7B13E8' }, { label: 'Unique Visitors', value: '6,354', color: '#70DA25' }].map(m => (
+                {[
+                  { label: 'Total Visits', value: totalVisits.toLocaleString(), color: '#2ABAFF' },
+                  { label: 'Total Pageviews', value: totalPageviews.toLocaleString(), color: '#7B13E8' },
+                  { label: 'Unique Visitors', value: totalUnique.toLocaleString(), color: '#70DA25' },
+                ].map(m => (
                   <div key={m.label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <div style={{ width: 8, height: 8, borderRadius: 2, background: m.color, flexShrink: 0 }} />
                     <span style={{ fontSize: 11, color: t3 }}>{m.label}</span>
@@ -655,7 +901,7 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
       {activeTab === 'contacts' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-            <div style={{ fontSize: 13, color: t2 }}>5 key stakeholders identified · 4 engaged in buying process</div>
+            <div style={{ fontSize: 13, color: t2 }}>{decisionMakers.length} key stakeholders identified · {decisionMakers.filter(d => d.engagementLabel !== 'COLD').length} engaged in buying process</div>
             <div style={{ display: 'flex', gap: 8 }}>
               {['CHAMPION', 'ECONOMIC BUYER', 'TECHNICAL EVALUATOR', 'INFLUENCER'].map(r => (
                 <span key={r} style={{ fontSize: 9, fontWeight: 600, color: t3, background: progBg, padding: '3px 7px', borderRadius: 4, letterSpacing: '0.04em' }}>{r}</span>
@@ -743,30 +989,15 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
           {/* Channel breakdown bar chart */}
           <div style={{ background: card, border: `1px solid ${cardBorder}`, borderRadius: 12, padding: '20px 24px' }}>
             <div style={{ fontSize: 14, fontWeight: 600, color: t1, marginBottom: 4 }}>Touch Points by Channel</div>
-            <div style={{ fontSize: 12, color: t2, marginBottom: 16 }}>10 interactions across 5 channels · Last 45 days</div>
+            <div style={{ fontSize: 12, color: t2, marginBottom: 16 }}>{touchpoints.length} interactions across {channelBarData.length} channels · Last 45 days</div>
             <ResponsiveContainer width="100%" height={130}>
-              <BarChart
-                data={[
-                  { channel: '6sense', count: 3, color: '#7B13E8' },
-                  { channel: 'Events', count: 2, color: '#2ABAFF' },
-                  { channel: 'Outbound Email', count: 2, color: '#70DA25' },
-                  { channel: 'Paid Media', count: 2, color: '#ED8905' },
-                  { channel: 'Sales Call', count: 1, color: '#EF2146' },
-                ]}
-                margin={{ top: 5, right: 0, left: -20, bottom: 0 }}
-              >
+              <BarChart data={channelBarData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
                 <CartesianGrid stroke={divider} vertical={false} strokeDasharray="3 3" />
                 <XAxis dataKey="channel" tick={{ fontSize: 10, fill: t3 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: t3 }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Bar dataKey="count" radius={[5, 5, 0, 0]} name="Touches">
-                  {[
-                    { channel: '6sense', count: 3, color: '#7B13E8' },
-                    { channel: 'Events', count: 2, color: '#2ABAFF' },
-                    { channel: 'Outbound Email', count: 2, color: '#70DA25' },
-                    { channel: 'Paid Media', count: 2, color: '#ED8905' },
-                    { channel: 'Sales Call', count: 1, color: '#EF2146' },
-                  ].map((d, i) => <Cell key={i} fill={d.color} />)}
+                  {channelBarData.map((d, i) => <Cell key={i} fill={d.color} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -850,17 +1081,19 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
                     ACTIVE OPPORTUNITY
                   </span>
                   <span style={{ fontSize: 10, fontWeight: 700, color: '#ED8905', background: 'rgba(237,137,5,0.12)', border: '1px solid rgba(237,137,5,0.25)', padding: '3px 9px', borderRadius: 5, letterSpacing: '0.06em' }}>
-                    STAGE {opp.stageNum}/{opp.totalStages}
+                    STAGE {account.stageNum}/{totalStages}
                   </span>
                 </div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: '#FFFFFF', marginBottom: 6 }}>{opp.name}</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: '#FFFFFF', marginBottom: 6 }}>
+                  {account.name} — {account.topIntentTopics[0]?.topic ?? 'OT Security'} Enterprise
+                </div>
                 <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>
-                  Owner: {opp.owner} · SE: {opp.se} · Close Target: {opp.closeDate}
+                  Owner: {account.owner} · Close Target: {account.closeDate}
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: 36, fontWeight: 900, color: '#70DA25', letterSpacing: '-0.03em', lineHeight: 1 }}>{opp.arr}</div>
-                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 4 }}>ARR · {opp.acv} ACV</div>
+                <div style={{ fontSize: 36, fontWeight: 900, color: '#70DA25', letterSpacing: '-0.03em', lineHeight: 1 }}>{account.pipeline}</div>
+                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 4 }}>ARR · {account.stage}</div>
               </div>
             </div>
 
@@ -869,8 +1102,8 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                 {['Prospecting', 'Qualification', 'Discovery', 'Tech Eval', 'Proposal', 'Negotiation', 'Closed'].map((s, i) => (
                   <span key={s} style={{
-                    fontSize: 9, fontWeight: i + 1 <= opp.stageNum ? 600 : 400,
-                    color: i + 1 < opp.stageNum ? '#70DA25' : i + 1 === opp.stageNum ? '#FFFFFF' : 'rgba(255,255,255,0.25)',
+                    fontSize: 9, fontWeight: i + 1 <= account.stageNum ? 600 : 400,
+                    color: i + 1 < account.stageNum ? '#70DA25' : i + 1 === account.stageNum ? '#FFFFFF' : 'rgba(255,255,255,0.25)',
                     letterSpacing: '0.03em',
                   }}>
                     {s}
@@ -885,8 +1118,8 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
                 }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
-                <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.35)' }}>{opp.daysInStage} days in current stage</span>
-                <span style={{ fontSize: 10, fontWeight: 600, color: '#70DA25' }}>Win Probability: {opp.probability}%</span>
+                <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.35)'  }}>{account.daysInPipeline} days in pipeline</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#70DA25' }}>Win Probability: {account.winProbability}%</span>
               </div>
             </div>
           </div>
@@ -894,9 +1127,9 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
           {/* 3-col stats */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
             {[
-              { label: 'Win Probability', value: `${opp.probability}%`, sub: '↑ 8pp from last stage', color: '#70DA25', icon: '🎯' },
-              { label: 'Days in Pipeline', value: '127', sub: 'First touch: Feb 6, 2025', color: '#2ABAFF', icon: '📅' },
-              { label: 'Competitor Threat', value: 'HIGH', sub: `${opp.competitorAlerts.join(' · ')} detected`, color: '#EF2146', icon: '⚠️' },
+              { label: 'Win Probability', value: `${account.winProbability}%`, sub: `Based on stage & engagement`, color: '#70DA25', icon: '🎯' },
+              { label: 'Days in Pipeline', value: String(account.daysInPipeline), sub: `Stage: ${account.stage}`, color: '#2ABAFF', icon: '📅' },
+              { label: 'Competitor Threat', value: account.competitors.length > 0 ? 'HIGH' : 'LOW', sub: account.competitors.length > 0 ? `${account.competitors.join(' · ')} detected` : 'No known competitors', color: account.competitors.length > 0 ? '#EF2146' : '#70DA25', icon: '⚠️' },
             ].map((s, i) => (
               <div key={i} style={{ background: card, border: `1px solid ${cardBorder}`, borderRadius: 12, padding: '18px 20px' }}>
                 <div style={{ fontSize: 20, marginBottom: 8 }}>{s.icon}</div>
@@ -908,32 +1141,39 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
           </div>
 
           {/* Competitor Alert */}
-          <div style={{
-            background: 'rgba(239,33,70,0.05)',
-            border: '1px solid rgba(239,33,70,0.2)',
-            borderRadius: 12, padding: '16px 20px',
-          }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-              <span style={{ fontSize: 20 }}>⚠️</span>
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#EF2146', marginBottom: 4 }}>
-                  Competitor Activity Detected — Immediate Action Required
-                </div>
-                <div style={{ fontSize: 12, color: t2, lineHeight: 1.6 }}>
-                  6sense has detected active competitor research on <strong style={{ color: t1 }}>Claroty</strong> and{' '}
-                  <strong style={{ color: t1 }}>Dragos</strong> from the Lockheed Martin domain in the last 7 days.
-                  Karen Rhodes (CISO) mentioned evaluating two vendors on the Mar 5 discovery call.
-                  AE should expedite POC scheduling and deliver competitive battle card + custom ROI model.
+          {account.competitors.length > 0 && (
+            <div style={{
+              background: 'rgba(239,33,70,0.05)',
+              border: '1px solid rgba(239,33,70,0.2)',
+              borderRadius: 12, padding: '16px 20px',
+            }}>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <span style={{ fontSize: 20 }}>⚠️</span>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#EF2146', marginBottom: 4 }}>
+                    Competitor Activity Detected — Immediate Action Required
+                  </div>
+                  <div style={{ fontSize: 12, color: t2, lineHeight: 1.6 }}>
+                    6sense has detected active competitor research on{' '}
+                    {account.competitors.map((c, i) => (
+                      <span key={c}>
+                        <strong style={{ color: t1 }}>{c}</strong>
+                        {i < account.competitors.length - 1 ? ' and ' : ''}
+                      </span>
+                    ))}{' '}
+                    from the {account.name} domain in the last 7 days.
+                    AE should expedite POC scheduling and deliver competitive battle card + custom ROI model.
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Next Steps */}
           <div style={{ background: card, border: `1px solid ${cardBorder}`, borderRadius: 12, padding: '20px 24px' }}>
             <div style={{ fontSize: 14, fontWeight: 600, color: t1, marginBottom: 14 }}>AI-Recommended Next Steps</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {opp.nextSteps.map((step, i) => (
+              {nextSteps.map((step, i) => (
                 <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <div style={{
                     width: 22, height: 22, borderRadius: 6, background: 'rgba(42,186,255,0.1)',
@@ -956,9 +1196,9 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
             <ResponsiveContainer width="100%" height={140}>
               <BarChart
                 data={[
-                  { year: 'Year 1', arr: 1.4, services: 0.3, expansion: 0 },
-                  { year: 'Year 2', arr: 1.4, services: 0.3, expansion: 0.5 },
-                  { year: 'Year 3', arr: 1.4, services: 0.3, expansion: 1.1 },
+                  { year: 'Year 1', arr: y1arr, services: 0, expansion: 0 },
+                  { year: 'Year 2', arr: y2arr, services: 0, expansion: y2exp },
+                  { year: 'Year 3', arr: y3arr, services: 0, expansion: y3exp },
                 ]}
                 margin={{ top: 5, right: 0, left: -10, bottom: 0 }}
               >
@@ -972,7 +1212,11 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
               </BarChart>
             </ResponsiveContainer>
             <div style={{ display: 'flex', gap: 16, marginTop: 12 }}>
-              {[{ label: 'Total 3-yr Value', value: '$7.1M', color: '#2ABAFF' }, { label: 'Expansion Potential', value: '+$1.6M', color: '#70DA25' }, { label: 'Est. ROI for LM', value: '312%', color: '#ED8905' }].map(m => (
+              {[
+                { label: 'Total 3-yr Value', value: `$${totalThreeYr}M`, color: '#2ABAFF' },
+                { label: 'Expansion Potential', value: `+$${expansionPotential}M`, color: '#70DA25' },
+                { label: `Est. ROI for ${account.name.split(' ')[0]}`, value: `${Math.round(account.winProbability * 4.5)}%`, color: '#ED8905' },
+              ].map(m => (
                 <div key={m.label}>
                   <div style={{ fontSize: 10, color: t3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{m.label}</div>
                   <div style={{ fontSize: 18, fontWeight: 800, color: m.color, letterSpacing: '-0.02em' }}>{m.value}</div>

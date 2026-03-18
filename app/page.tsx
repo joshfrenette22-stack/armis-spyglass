@@ -16,10 +16,12 @@ import PaidMedia from '@/app/components/modules/PaidMedia';
 import DataFlow from '@/app/components/modules/DataFlow';
 import ReportBuilder from '@/app/components/modules/ReportBuilder';
 import AccountView from '@/app/components/modules/AccountView';
+import AccountsList from '@/app/components/modules/AccountsList';
 import WelcomeScreen from '@/app/components/WelcomeScreen';
 
 export default function Home() {
   const [activeModule, setActiveModule] = useState<Module>('dashboard');
+  const [selectedAccountId, setSelectedAccountId] = useState<string>('lockheed');
   const [chatOpen, setChatOpen] = useState(false);
   const [sidebarMobileOpen, setSidebarMobileOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
@@ -78,7 +80,17 @@ export default function Home() {
               {activeModule === 'media'       && <PaidMedia />}
               {activeModule === 'data'        && <DataFlow />}
               {activeModule === 'report'      && <ReportBuilder />}
-              {activeModule === 'account'     && <AccountView onBack={() => setActiveModule('dashboard')} />}
+              {activeModule === 'accounts'    && (
+                <AccountsList
+                  onSelectAccount={(id) => { setSelectedAccountId(id); setActiveModule('account'); }}
+                />
+              )}
+              {activeModule === 'account'     && (
+                <AccountView
+                  accountId={selectedAccountId}
+                  onBack={() => setActiveModule('accounts')}
+                />
+              )}
             </div>
           </main>
         </div>

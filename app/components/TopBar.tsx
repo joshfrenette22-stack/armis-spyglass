@@ -15,6 +15,7 @@ const moduleInfo: Record<Module, string> = {
   media:       'Paid Media & Campaigns',
   data:        'Data Flow',
   report:      'Report Builder',
+  accounts:    'Account Intelligence',
   account:     'Account Intelligence',
 };
 

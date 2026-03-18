@@ -73,6 +73,17 @@ const modules: { id: Module; label: string; tag: string; icon: (active: boolean,
     ),
   },
   {
+    id: 'accounts', label: 'Account Intelligence', tag: 'MOD 8',
+    icon: (a, m) => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#2ABAFF' : m} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    ),
+  },
+  {
     id: 'report', label: 'Report Builder', tag: 'AI',
     icon: (a, m) => (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a ? '#7B13E8' : m} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
