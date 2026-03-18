@@ -15,6 +15,7 @@ import RecommendedActions from '@/app/components/modules/RecommendedActions';
 import PaidMedia from '@/app/components/modules/PaidMedia';
 import DataFlow from '@/app/components/modules/DataFlow';
 import ReportBuilder from '@/app/components/modules/ReportBuilder';
+import AccountView from '@/app/components/modules/AccountView';
 import WelcomeScreen from '@/app/components/WelcomeScreen';
 
 export default function Home() {
@@ -77,6 +78,7 @@ export default function Home() {
               {activeModule === 'media'       && <PaidMedia />}
               {activeModule === 'data'        && <DataFlow />}
               {activeModule === 'report'      && <ReportBuilder />}
+              {activeModule === 'account'     && <AccountView onBack={() => setActiveModule('dashboard')} />}
             </div>
           </main>
         </div>

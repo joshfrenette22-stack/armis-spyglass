@@ -43,7 +43,7 @@ function useCountUp(target: number, duration = 500): number {
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 const notifications = [
-  { id: 1,  type: 'SURGE',      dot: '#2ABAFF',  account: 'Lockheed Martin',      detail: '847% intent spike on "OT Security" via 6sense — 4 contacts engaged this week',  time: '2h ago',  module: 'bowtie'       as Module, unread: true  },
+  { id: 1,  type: 'SURGE',      dot: '#2ABAFF',  account: 'Lockheed Martin',      detail: '847% intent spike on "OT Security" via 6sense — 4 contacts engaged this week',  time: '2h ago',  module: 'account'      as Module, unread: true  },
   { id: 2,  type: 'CLOSED WON', dot: '#70DA25',  account: 'JPMorgan Chase',        detail: '$2.4M ARR enterprise contract signed · 3-year deal, sealed by Sarah Chen',       time: '4h ago',  module: 'goals'        as Module, unread: true  },
   { id: 3,  type: 'RE-ENGAGE',  dot: '#EF2146',  account: 'Raytheon Technologies', detail: '$2.1M opportunity gone dark for 67 days — high intent signals returning now',     time: '6h ago',  module: 'recommended'  as Module, unread: true  },
   { id: 4,  type: 'CAMPAIGN',   dot: '#7B13E8',  account: 'Boeing',                detail: '3 contacts from "Q1 Federal Defense Push" converted to demo requests',            time: '6h ago',  module: 'media'        as Module, unread: true  },
