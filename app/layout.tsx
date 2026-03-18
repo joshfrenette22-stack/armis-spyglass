@@ -9,6 +9,7 @@ const archivo = Archivo({
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-archivo",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
